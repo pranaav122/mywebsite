@@ -779,22 +779,64 @@ html:has(.room[open]) { overflow: hidden; }
 
 .door-projects { --door: #795e76; --door-dark: #48344a; --door-trim: #bba5b7; --door-glass: #efd4ec; }
 #studio .door-gallery { grid-template-columns: repeat(4,minmax(0,1fr)); }
-.project-floor { min-height: 78vh; padding: clamp(30px,5vw,68px) 0 0; background: linear-gradient(var(--paper),var(--wall-base) calc(100% - 64px),var(--floor) 64px); }
+.project-floor { padding: clamp(32px, 6vw, 80px) 0; }
 .projects-intro h1 { margin: 24px 0 10px; font: 800 clamp(3.6rem,8vw,7rem)/.95 var(--display); letter-spacing: -.075em; }
 .projects-intro p { color: var(--muted); font-size: 1.1rem; }
 .return-link { text-underline-offset: 4px; }
-.project-gallery { margin-top: 26px; }
-.project-gallery .door-name { white-space: normal; text-align: center; min-height: 44px; }
-.room-content .project-stage { margin: 0 0 8px; color: var(--accent); font-size: .92rem; font-weight: 700; }
+.project-stack { display: grid; gap: 24px; margin-top: clamp(32px, 5vw, 64px); }
+.project-card {
+  --project-tone: #7397a3;
+  display: grid;
+  grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr);
+  align-items: center;
+  gap: clamp(24px, 5vw, 72px);
+  padding: clamp(22px, 4.5vw, 60px);
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  background: var(--wall);
+}
+.project-card:nth-child(2) { --project-tone: #739376; }
+.project-card:nth-child(3) { --project-tone: #a683a4; }
+.project-stage { color: var(--accent); font: 650 .9rem var(--mono); }
+.project-copy h2 { margin: 11px 0 16px; font: 800 clamp(2rem, 4vw, 3.8rem)/1.02 var(--display); letter-spacing: -.045em; }
+.project-copy p + p { margin-top: 10px; }
+.project-copy p:not(.project-stage) { color: var(--muted); line-height: 1.6; }
 .project-source { margin-top: 22px; }
+.project-flow {
+  display: grid;
+  justify-items: stretch;
+  gap: 22px;
+  margin: 0;
+  padding: clamp(18px, 3vw, 34px);
+  border-radius: 10px;
+  list-style: none;
+  background:
+    linear-gradient(135deg, color-mix(in srgb, var(--project-tone) 25%, transparent), transparent),
+    var(--paper);
+}
+.project-flow li {
+  position: relative;
+  padding: 13px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: var(--paper);
+  text-align: center;
+  font-weight: 650;
+}
+.project-flow li + li::before {
+  position: absolute;
+  bottom: 100%;
+  left: 50%;
+  width: 2px;
+  height: 23px;
+  background: var(--project-tone);
+  content: "";
+}
+.project-floor:not([hidden]) .projects-intro { animation: enter-room 300ms ease-out both; }
 main { overflow: clip; }
-.project-detail { min-height: 78vh; padding: clamp(32px, 6vw, 80px) 0; }
-.project-detail article { max-width: 52rem; margin-top: clamp(32px, 6vw, 72px); }
-.project-stage { color: var(--accent); font-weight: 700; margin-bottom: 14px; }
-.project-detail h1 { font: 800 clamp(3rem, 7vw, 6.5rem)/.98 var(--display); letter-spacing: -.06em; }
-.project-detail h1 span { color: var(--accent); }
-.project-detail article > p:not(.project-stage) { max-width: 59ch; margin-top: 20px; font-size: 1.15rem; line-height: 1.6; }
-.project-detail:not([hidden]) article { animation: enter-room 300ms ease-out both; }
+@media (max-width: 720px) {
+  .project-card { grid-template-columns: minmax(0, 1fr); }
+}
 .door.is-opening .door-handle { transform: rotate(20deg); }
 .door.is-entering .door-prompt, .door.is-returning .door-prompt { opacity: 0; }
 .door.is-returning .door-slab { transform: rotateY(-95deg); transition: none; }
@@ -804,7 +846,6 @@ main { overflow: clip; }
   .site-nav, .site-nav nav { gap: 9px; }
   .site-nav nav a { font-size: .82rem; }
   .site-nav { padding-right: 34px; }
-  .project-floor { min-height: auto; }
 }
     </style>
   </head>
@@ -974,87 +1015,56 @@ main { overflow: clip; }
         </div>
       </section>
       <section class="project-floor" id="projects" hidden aria-labelledby="projects-title">
-        <div class="frame projects-intro">
-          <a class="return-link" href="#studio">Back to the doors</a>
-          <h1 id="projects-title" tabindex="-1">Projects<span>.</span></h1>
-          <p>Open a door to explore a project.</p>
-        </div>
-        <div class="frame door-gallery project-gallery">
-          <button class="door door-realtime" type="button" data-door="bus">
-            <span class="door-light" aria-hidden="true"></span>
-            <span class="door-frame" aria-hidden="true">
-              <span class="door-reveal"></span>
-              <span class="door-slab">
-                <span class="door-window"><i></i><i></i><i></i></span>
-                <span class="door-number">01</span>
-                <span class="door-handle"></span>
-              </span>
-            </span>
-            <span class="door-name">Campus Bus Tracking System</span>
-            <span class="door-prompt" aria-hidden="true"><span>Click to enter</span><span>Entering…</span></span>
-          </button>
-          <button class="door door-ai" type="button" data-door="simucity">
-            <span class="door-light" aria-hidden="true"></span>
-            <span class="door-frame" aria-hidden="true">
-              <span class="door-reveal"></span>
-              <span class="door-slab">
-                <span class="door-window"><i></i><i></i><i></i></span>
-                <span class="door-number">02</span>
-                <span class="door-handle"></span>
-              </span>
-            </span>
-            <span class="door-name">SimuCity AI</span>
-            <span class="door-prompt" aria-hidden="true"><span>Click to enter</span><span>Entering…</span></span>
-          </button>
-          <button class="door door-projects" type="button" data-door="truthbench">
-            <span class="door-light" aria-hidden="true"></span>
-            <span class="door-frame" aria-hidden="true">
-              <span class="door-reveal"></span>
-              <span class="door-slab">
-                <span class="door-window"><i></i><i></i><i></i></span>
-                <span class="door-number">03</span>
-                <span class="door-handle"></span>
-              </span>
-            </span>
-            <span class="door-name">TruthBench</span>
-            <span class="door-prompt" aria-hidden="true"><span>Click to enter</span><span>Entering…</span></span>
-          </button>
-        </div>
-      </section>
-      <section class="project-detail" id="projects/bus" hidden aria-labelledby="bus-title">
         <div class="frame">
-          <a class="return-link" href="#projects">Back to projects</a>
-          <article>
-      <p class="project-stage">Built</p>
-      <h1 id="bus-title" tabindex="-1">Campus Bus Tracking System<span>.</span></h1>
-      <p>A GPS simulator moves buses along campus routes. React displays the changing positions, and Socket.IO sends updates from the Node.js server as they happen.</p>
-      <p>Haversine distance helps estimate arrivals and identify nearby stops. MongoDB Atlas stores the transit data.</p>
-      <a class="button button-primary project-source" href="https://github.com/pranaav122/snu-bus-tracker">View bus tracker repository</a>
+          <div class="projects-intro">
+            <a class="return-link" href="#studio">Back to the doors</a>
+            <h1 id="projects-title" tabindex="-1">Projects<span>.</span></h1>
+            <p>Live campus transit, agent simulation, and language model evaluation.</p>
+          </div>
+          <div class="project-stack">
+          <article class="project-card" id="projects/bus" aria-labelledby="bus-title">
+            <div class="project-copy">
+              <p class="project-stage">Built</p>
+              <h2 id="bus-title" tabindex="-1">Campus Bus Tracking System</h2>
+              <p>A GPS simulator moves buses along campus routes. React displays the changing positions, and Socket.IO sends updates from the Node.js server as they happen.</p>
+              <p>Haversine distance helps estimate arrivals and identify nearby stops. MongoDB Atlas stores the transit data.</p>
+              <a class="button button-primary project-source" href="https://github.com/pranaav122/snu-bus-tracker">View bus tracker repository</a>
+            </div>
+            <ol class="project-flow" aria-label="Project workflow">
+              <li>GPS simulator</li>
+              <li>Live position updates</li>
+              <li>Campus map and ETAs</li>
+            </ol>
           </article>
-        </div>
-      </section>
-      <section class="project-detail" id="projects/simucity" hidden aria-labelledby="simucity-title">
-        <div class="frame">
-          <a class="return-link" href="#projects">Back to projects</a>
-          <article>
-      <p class="project-stage">Runnable simulation</p>
-      <h1 id="simucity-title" tabindex="-1">SimuCity AI<span>.</span></h1>
-      <p>A multi-agent campus simulation where students compete for food, time, and credits. Each agent chooses actions based on needs, goals, personality, and remembered experiences.</p>
-      <p>The observer shows the simulation state and social graph. Seeded runs let you introduce a food shortage and compare the results. The Python backend can run locally with SQLite and without API keys.</p>
-      <a class="button button-primary project-source" href="https://github.com/pranaav122/SimuCity-AI">View SimuCity repository</a>
+          <article class="project-card" id="projects/simucity" aria-labelledby="simucity-title">
+            <div class="project-copy">
+              <p class="project-stage">Runnable simulation</p>
+              <h2 id="simucity-title" tabindex="-1">SimuCity AI</h2>
+              <p>A multi-agent campus simulation where students compete for food, time, and credits. Each agent chooses actions based on needs, goals, personality, and remembered experiences.</p>
+              <p>The observer shows the simulation state and social graph. Seeded runs let you introduce a food shortage and compare the results. The Python backend can run locally with SQLite and without API keys.</p>
+              <a class="button button-primary project-source" href="https://github.com/pranaav122/SimuCity-AI">View SimuCity repository</a>
+            </div>
+            <ol class="project-flow" aria-label="Project workflow">
+              <li>Seed a campus scenario</li>
+              <li>Run agent decisions</li>
+              <li>Compare outcomes</li>
+            </ol>
           </article>
-        </div>
-      </section>
-      <section class="project-detail" id="projects/truthbench" hidden aria-labelledby="truthbench-title">
-        <div class="frame">
-          <a class="return-link" href="#projects">Back to projects</a>
-          <article>
-      <p class="project-stage">Proposed framework</p>
-      <h1 id="truthbench-title" tabindex="-1">TruthBench<span>.</span></h1>
-      <p>How consistently do language models answer the same questions? TruthBench proposes running a repeatable prompt set across models and scoring their responses with a shared rubric.</p>
-      <p>The planned output is a reliability report that shows the checks behind each score.</p>
-      <a class="button button-primary project-source" href="https://github.com/pranaav122/Myportfolio/blob/main/src/content.ts">Read project brief on GitHub</a>
+          <article class="project-card" id="projects/truthbench" aria-labelledby="truthbench-title">
+            <div class="project-copy">
+              <p class="project-stage">Proposed framework</p>
+              <h2 id="truthbench-title" tabindex="-1">TruthBench</h2>
+              <p>How consistently do language models answer the same questions? TruthBench proposes running a repeatable prompt set across models and scoring their responses with a shared rubric.</p>
+              <p>The planned output is a reliability report that shows the checks behind each score.</p>
+              <a class="button button-primary project-source" href="https://github.com/pranaav122/Myportfolio/blob/main/src/content.ts">Read project brief on GitHub</a>
+            </div>
+            <ol class="project-flow" aria-label="Project workflow">
+              <li>Run a shared prompt set</li>
+              <li>Score model responses</li>
+              <li>Report reliability</li>
+            </ol>
           </article>
+          </div>
         </div>
       </section>
     </main>
@@ -1414,7 +1424,8 @@ let activeDoor = null;
 
 const projectFloor = document.querySelector("#projects");
 const sections = [...document.querySelectorAll("main > section")];
-let lastProjectDoor;
+const projectsDoor = document.querySelector('[data-door="projects"]');
+const projectsLink = document.querySelector('nav a[href="#projects"]');
 let transition;
 
 function cameraFrames(button) {
@@ -1453,27 +1464,23 @@ function displayRoute(event) {
   if (room.open) room.close();
   const target = document.getElementById(location.hash.slice(1));
   const previousHash = event ? new URL(event.oldURL).hash : "";
-  const returnedProject = target === projectFloor && previousHash.startsWith("#projects/")
-    ? doorButtons.find(door => previousHash === "#projects/" + door.dataset.door)
-    : null;
-  const projectPage = target === projectFloor || target?.matches(".project-detail");
+  const projectCard = target?.closest(".project-card");
+  const projectPage = target === projectFloor || Boolean(projectCard);
   for (const section of sections) {
-    section.hidden = projectPage ? section !== target : section.matches(".project-floor, .project-detail");
+    section.hidden = projectPage ? section !== projectFloor : section === projectFloor;
   }
   if (projectPage) {
-    window.scrollTo({top: 0, behavior: "instant"});
-    const focus = returnedProject ?? (target === projectFloor && lastProjectDoor ? lastProjectDoor : target.querySelector("h1"));
-    focus.focus({preventScroll: true});
-    if (returnedProject) returnThroughDoor(returnedProject);
+    if (projectCard) projectCard.scrollIntoView({behavior: "instant"});
+    else window.scrollTo({top: 0, behavior: "instant"});
+    (projectCard?.querySelector("h2") ?? projectFloor.querySelector("h1")).focus({preventScroll: true});
   } else {
     target?.scrollIntoView({behavior: "instant"});
     if (target?.id === "studio") {
-      const projectsDoor = document.querySelector('[data-door="projects"]');
       projectsDoor.focus({preventScroll: true});
-      if (previousHash === "#projects") returnThroughDoor(projectsDoor);
+      if (/^#projects(?:\/|$)/.test(previousHash)) returnThroughDoor(projectsDoor);
     }
   }
-  document.querySelector('nav a[href="#projects"]').setAttribute("aria-current", projectPage ? "page" : "false");
+  projectsLink.setAttribute("aria-current", projectPage ? "page" : "false");
 }
 
 window.addEventListener("hashchange", displayRoute);
@@ -1484,7 +1491,6 @@ async function openDoor(event) {
   const button = event.currentTarget;
   const origin = location.hash;
   const name = button.dataset.door;
-  const detail = document.getElementById("projects/" + name);
   const stage = button.closest("section");
   activeDoor = button;
   button.classList.add("is-opening");
@@ -1500,10 +1506,8 @@ async function openDoor(event) {
       await transition.finished;
     }
     if (origin !== location.hash) return;
-    if (detail || name === "projects") {
-      lastProjectDoor = detail ? button : null;
-      location.hash = detail ? detail.id : "projects";
-      displayRoute();
+    if (name === "projects") {
+      location.hash = "projects";
     } else {
       room.dataset.room = name;
       roomContent.replaceChildren(document.getElementById("room-" + name).content.cloneNode(true));
@@ -1521,6 +1525,15 @@ async function openDoor(event) {
     }
   }
 }
+
+projectsLink.addEventListener("click", event => {
+  if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey || !projectFloor.hidden) return;
+  event.preventDefault();
+  if (activeDoor) return;
+  projectsDoor.scrollIntoView({block: "center", inline: "nearest", behavior: "instant"});
+  projectsDoor.focus({preventScroll: true});
+  projectsDoor.click();
+});
 
 for (const button of doorButtons) {
   button.addEventListener("click", openDoor);
