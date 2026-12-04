@@ -635,8 +635,35 @@ html:has(.room[open]) { overflow: hidden; }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { scroll-behavior: auto !important; animation: none !important; transition: none !important; }
 }
-</style>
-    
+
+.door-projects { --door: #795e76; --door-dark: #48344a; --door-trim: #bba5b7; --door-glass: #efd4ec; }
+#studio .door-gallery { grid-template-columns: repeat(4,minmax(0,1fr)); }
+.project-floor { min-height: 78vh; padding: clamp(30px,5vw,68px) 0 0; background: linear-gradient(var(--paper),var(--wall-base) calc(100% - 64px),var(--floor) 64px); }
+.projects-intro h1 { margin: 24px 0 10px; font: 800 clamp(3.6rem,8vw,7rem)/.95 var(--display); letter-spacing: -.075em; }
+.projects-intro p { color: var(--muted); font-size: 1.1rem; }
+.return-link { text-underline-offset: 4px; }
+.project-gallery { margin-top: 26px; }
+.project-gallery .door-name { white-space: normal; text-align: center; min-height: 44px; }
+.room-content .project-stage { margin: 0 0 8px; color: var(--accent); font-size: .92rem; font-weight: 700; }
+.project-source { margin-top: 22px; }
+main { overflow: clip; }
+.project-detail { min-height: 78vh; padding: clamp(32px, 6vw, 80px) 0; }
+.project-detail article { max-width: 52rem; margin-top: clamp(32px, 6vw, 72px); }
+.project-stage { color: var(--accent); font-weight: 700; margin-bottom: 14px; }
+.project-detail h1 { font: 800 clamp(3rem, 7vw, 6.5rem)/.98 var(--display); letter-spacing: -.06em; }
+.project-detail h1 span { color: var(--accent); }
+.project-detail article > p:not(.project-stage) { max-width: 59ch; margin-top: 20px; font-size: 1.15rem; line-height: 1.6; }
+.project-detail:not([hidden]) article { animation: enter-room 300ms ease-out both; }
+.door-slab { backface-visibility: hidden; }
+.door.is-opening .door-handle { transform: rotate(14deg); }
+.door-handle { transform-origin: left center; transition: transform 130ms ease; }
+@media(max-width: 500px) {
+  .site-nav, .site-nav nav { gap: 9px; }
+  .site-nav nav a { font-size: .82rem; }
+  .site-nav { padding-right: 34px; }
+  .project-floor { min-height: auto; }
+}
+    </style>
   </head>
   <body>
     <a class="skip-link" href="#main">Skip to content</a>
@@ -646,6 +673,7 @@ html:has(.room[open]) { overflow: hidden; }
         <a class="wordmark" href="#home" aria-label="Pranaav Ramakrishna, home">pr<span>.</span></a>
         <nav aria-label="Main navigation">
           <a href="#studio">Explore</a>
+          <a href="#projects">Projects</a>
           <a href="#story">My story</a>
           <a href="#contact">Contact</a>
         </nav>
@@ -709,7 +737,7 @@ html:has(.room[open]) { overflow: hidden; }
       <section class="studio" id="studio" aria-labelledby="studio-title">
         <div class="frame studio-heading">
           <h2 id="studio-title">Open a door<span>.</span></h2>
-          <p>Three areas I’m exploring.</p>
+          <p>Explore my interests and projects.</p>
         </div>
 
         <div class="frame door-gallery">
@@ -749,6 +777,18 @@ html:has(.room[open]) { overflow: hidden; }
             </span>
             <span class="door-name">Interactive web</span>
           </button>
+          <button class="door door-projects" type="button" data-door="projects">
+            <span class="door-light" aria-hidden="true"></span>
+            <span class="door-frame" aria-hidden="true">
+              <span class="door-reveal"></span>
+              <span class="door-slab">
+                <span class="door-window"><i></i><i></i><i></i></span>
+                <span class="door-number">04</span>
+                <span class="door-handle"></span>
+              </span>
+            </span>
+            <span class="door-name">Projects</span>
+          </button>
         </div>
       </section>
 
@@ -784,6 +824,87 @@ html:has(.room[open]) { overflow: hidden; }
               </article>
             </div>
           </div>
+        </div>
+      </section>
+      <section class="project-floor" id="projects" hidden aria-labelledby="projects-title">
+        <div class="frame projects-intro">
+          <a class="return-link" href="#studio">Back to the doors</a>
+          <h1 id="projects-title" tabindex="-1">Projects<span>.</span></h1>
+          <p>Open a door to explore a project.</p>
+        </div>
+        <div class="frame door-gallery project-gallery">
+          <button class="door door-realtime" type="button" data-door="bus">
+            <span class="door-light" aria-hidden="true"></span>
+            <span class="door-frame" aria-hidden="true">
+              <span class="door-reveal"></span>
+              <span class="door-slab">
+                <span class="door-window"><i></i><i></i><i></i></span>
+                <span class="door-number">01</span>
+                <span class="door-handle"></span>
+              </span>
+            </span>
+            <span class="door-name">Campus Bus Tracking System</span>
+          </button>
+          <button class="door door-ai" type="button" data-door="simucity">
+            <span class="door-light" aria-hidden="true"></span>
+            <span class="door-frame" aria-hidden="true">
+              <span class="door-reveal"></span>
+              <span class="door-slab">
+                <span class="door-window"><i></i><i></i><i></i></span>
+                <span class="door-number">02</span>
+                <span class="door-handle"></span>
+              </span>
+            </span>
+            <span class="door-name">SimuCity AI</span>
+          </button>
+          <button class="door door-projects" type="button" data-door="truthbench">
+            <span class="door-light" aria-hidden="true"></span>
+            <span class="door-frame" aria-hidden="true">
+              <span class="door-reveal"></span>
+              <span class="door-slab">
+                <span class="door-window"><i></i><i></i><i></i></span>
+                <span class="door-number">03</span>
+                <span class="door-handle"></span>
+              </span>
+            </span>
+            <span class="door-name">TruthBench</span>
+          </button>
+        </div>
+      </section>
+      <section class="project-detail" id="projects/bus" hidden aria-labelledby="bus-title">
+        <div class="frame">
+          <a class="return-link" href="#projects">Back to projects</a>
+          <article>
+      <p class="project-stage">Built</p>
+      <h1 id="bus-title" tabindex="-1">Campus Bus Tracking System<span>.</span></h1>
+      <p>A GPS simulator moves buses along campus routes. React displays the changing positions, and Socket.IO sends updates from the Node.js server as they happen.</p>
+      <p>Haversine distance helps estimate arrivals and identify nearby stops. MongoDB Atlas stores the transit data.</p>
+      <a class="button button-primary project-source" href="https://github.com/pranaav122/snu-bus-tracker">View bus tracker repository</a>
+          </article>
+        </div>
+      </section>
+      <section class="project-detail" id="projects/simucity" hidden aria-labelledby="simucity-title">
+        <div class="frame">
+          <a class="return-link" href="#projects">Back to projects</a>
+          <article>
+      <p class="project-stage">Runnable simulation</p>
+      <h1 id="simucity-title" tabindex="-1">SimuCity AI<span>.</span></h1>
+      <p>A multi-agent campus simulation where students compete for food, time, and credits. Each agent chooses actions based on needs, goals, personality, and remembered experiences.</p>
+      <p>The observer shows the simulation state and social graph. Seeded runs let you introduce a food shortage and compare the results. The Python backend can run locally with SQLite and without API keys.</p>
+      <a class="button button-primary project-source" href="https://github.com/pranaav122/SimuCity-AI">View SimuCity repository</a>
+          </article>
+        </div>
+      </section>
+      <section class="project-detail" id="projects/truthbench" hidden aria-labelledby="truthbench-title">
+        <div class="frame">
+          <a class="return-link" href="#projects">Back to projects</a>
+          <article>
+      <p class="project-stage">Proposed framework</p>
+      <h1 id="truthbench-title" tabindex="-1">TruthBench<span>.</span></h1>
+      <p>How consistently do language models answer the same questions? TruthBench proposes running a repeatable prompt set across models and scoring their responses with a shared rubric.</p>
+      <p>The planned output is a reliability report that shows the checks behind each score.</p>
+      <a class="button button-primary project-source" href="https://github.com/pranaav122/Myportfolio/blob/main/src/content.ts">Read project brief on GitHub</a>
+          </article>
         </div>
       </section>
     </main>
@@ -1082,11 +1203,12 @@ setInterval(updateClock, 15000);
 const screenLabel = document.querySelector("#screen-label");
 const terminalDial = document.querySelector("#terminal-dial");
 const doorButtons = [...document.querySelectorAll("[data-door]")];
+const interestDoors = doorButtons.filter(button => ["ai", "realtime", "web"].includes(button.dataset.door));
 let dialTurns = 0;
 
 terminalDial.addEventListener("click", function advanceDial() {
   dialTurns += 1;
-  const field = doorButtons[dialTurns % doorButtons.length];
+  const field = interestDoors[dialTurns % interestDoors.length];
   screenLabel.textContent = field.querySelector(".door-name").textContent;
   screenLabel.parentElement.dataset.field = field.dataset.door;
   terminalDial.style.setProperty("--turn", `${dialTurns * 120}deg`);
@@ -1096,25 +1218,79 @@ const room = document.querySelector("#room");
 const roomContent = document.querySelector("#room-content");
 let activeDoor = null;
 
-function openDoor(event) {
-  if (activeDoor) return;
+const projectFloor = document.querySelector("#projects");
+const sections = [...document.querySelectorAll("main > section")];
+let lastProjectDoor;
+let transition;
 
+function displayRoute() {
+  transition?.cancel();
+  if (room.open) room.close();
+  const target = document.getElementById(location.hash.slice(1));
+  const projectPage = target === projectFloor || target?.matches(".project-detail");
+  for (const section of sections) {
+    section.hidden = projectPage ? section !== target : section.matches(".project-floor, .project-detail");
+  }
+  if (projectPage) {
+    window.scrollTo({top: 0, behavior: "instant"});
+    const focus = target === projectFloor && lastProjectDoor ? lastProjectDoor : target.querySelector("h1");
+    focus.focus({preventScroll: true});
+  } else {
+    target?.scrollIntoView({behavior: "instant"});
+    if (target?.id === "studio") document.querySelector('[data-door="projects"]').focus({preventScroll:true});
+  }
+  document.querySelector('nav a[href="#projects"]').setAttribute("aria-current", projectPage ? "page" : "false");
+}
+
+window.addEventListener("hashchange", displayRoute);
+displayRoute();
+
+async function openDoor(event) {
+  if (activeDoor) return;
   const button = event.currentTarget;
-  const roomName = button.dataset.door;
-  const template = document.getElementById(`room-${roomName}`);
+  const origin = location.hash;
+  const name = button.dataset.door;
+  const detail = document.getElementById("projects/" + name);
+  const stage = button.closest("section");
   activeDoor = button;
   button.classList.add("is-opening");
-
-  function enterRoom() {
-    room.dataset.room = roomName;
-    roomContent.replaceChildren(template.content.cloneNode(true));
-    room.showModal();
-  }
-
-  if (reducedMotion.matches) {
-    enterRoom();
-  } else {
-    setTimeout(enterRoom, 370);
+  try {
+    if (!reducedMotion.matches) {
+      const slab = button.querySelector(".door-slab");
+      await Promise.allSettled(slab.getAnimations().map(animation => animation.finished));
+      if (origin !== location.hash || stage.hidden) return;
+      const door = button.querySelector(".door-reveal").getBoundingClientRect();
+      const wall = stage.getBoundingClientRect();
+      const x = door.left + door.width / 2;
+      const y = door.top + door.height / 2;
+      const scale = 1.15 * Math.max(innerWidth / door.width, innerHeight / door.height);
+      stage.style.transformOrigin = (x - wall.left) + "px " + (y - wall.top) + "px";
+      transition = stage.animate([
+        { transform: "none" },
+        { transform: `translate(${innerWidth / 2 - x}px, ${innerHeight / 2 - y}px) scale(${scale})` }
+      ], {duration: 540, easing: "cubic-bezier(.56,.02,.8,.54)", fill: "forwards"});
+      await transition.finished;
+    }
+    if (origin !== location.hash) return;
+    if (detail || name === "projects") {
+      lastProjectDoor = detail ? button : null;
+      location.hash = detail ? detail.id : "projects";
+      displayRoute();
+    } else {
+      room.dataset.room = name;
+      roomContent.replaceChildren(document.getElementById("room-" + name).content.cloneNode(true));
+      room.showModal();
+    }
+  } catch (error) {
+    if (error.name !== "AbortError") throw error;
+  } finally {
+    transition?.cancel();
+    transition = null;
+    stage.style.removeProperty("transform-origin");
+    if (!room.open) {
+      button.classList.remove("is-opening");
+      activeDoor = null;
+    }
   }
 }
 
