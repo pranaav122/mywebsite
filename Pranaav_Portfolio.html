@@ -386,7 +386,7 @@ button, a { -webkit-tap-highlight-color: transparent; }
   font: 800 clamp(3rem, 6.4vw, 6rem)/.96 var(--display);
   letter-spacing: -.078em;
 }
-.studio-heading p, .story-header p { margin-top: 11px; color: var(--muted); font-size: 1.05rem; }
+.studio-heading p { margin-top: 11px; color: var(--muted); font-size: 1.05rem; }
 .door-gallery {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -458,9 +458,10 @@ button, a { -webkit-tap-highlight-color: transparent; }
   transform-origin: left center;
   box-shadow: inset -4px 0 6px #111b1555, inset 1px 1px 1px #ffffff60;
   transition: transform 440ms cubic-bezier(.24,.68,.33,1);
+  backface-visibility: hidden;
 }
 .door:is(:hover, :focus-visible) .door-slab { transform: rotateY(-13deg); }
-.door.is-opening .door-slab { transform: rotateY(-82deg); }
+.door.is-opening .door-slab { transform: rotateY(-95deg); }
 .door-window {
   position: absolute;
   inset: 11% 14% auto;
@@ -520,31 +521,159 @@ button, a { -webkit-tap-highlight-color: transparent; }
   white-space: nowrap;
 }
 
-.story { padding-block: clamp(62px, 8vw, 108px); }
-.story-grid { display: grid; grid-template-columns: .8fr 1.2fr; gap: clamp(20px, 6vw, 80px); margin-top: 35px; }
-.story-select { display: grid; align-content: start; }
-.story-choice {
-  display: flex;
-  align-items: start;
-  gap: 16px;
-  min-height: 54px;
-  padding: .8rem .15rem;
-  border: 0;
-  border-bottom: 1px solid var(--line);
-  background: transparent;
-  text-align: left;
-  font-size: 1.05rem;
-  cursor: pointer;
+.door-prompt {
+  position: absolute;
+  z-index: 2;
+  top: 66%;
+  left: 50%;
+  padding: 7px 11px;
+  border: 1px solid var(--line);
+  border-radius: 100px;
+  background: var(--paper);
+  color: var(--ink);
+  box-shadow: 0 6px 16px #18201830;
+  font-size: .88rem;
+  line-height: 1.2;
+  white-space: nowrap;
+  pointer-events: none;
+  opacity: 0;
+  transform: translate(-25%, 4px);
+  transition: opacity 160ms ease, transform 220ms ease;
 }
-.story-choice:first-child { border-top: 1px solid var(--line); }
-.story-choice span { min-width: 92px; line-height: 1.55; color: var(--muted); font-family: var(--mono); font-size: .91rem; }
-.story-choice[aria-pressed="true"], .story-choice:hover { color: var(--accent); }
-.story-choice[aria-pressed="true"] { font-weight: 750; }
-.story-panel { padding: 18px 0 17px clamp(18px, 3vw, 40px); border-left: 2px solid var(--accent); }
-.story-period { color: var(--accent); font: 500 .92rem var(--mono); }
-.story-panel h3 { margin: 9px 0 10px; font: 750 clamp(1.8rem, 3.4vw, 3rem)/1.04 var(--display); letter-spacing: -.052em; }
-.story-panel p:not(.story-period) { max-width: 54ch; color: var(--muted); font-size: 1.05rem; line-height: 1.55; }
-.story-panel p.story-result { margin-top: 12px; color: var(--accent); font-weight: 750; }
+.door-prompt span:last-child, .door.is-opening .door-prompt span:first-child { display: none; }
+.door.is-opening .door-prompt span:last-child { display: inline; }
+.door:is(:hover, :focus-visible, .is-opening) .door-prompt,
+.door-gallery:not(:has(.door:is(:hover, :focus-visible, .is-opening))) .door:first-child .door-prompt {
+  opacity: 1;
+  transform: translate(-25%, 0);
+}
+@media (max-width: 700px) {
+  .door-prompt { left: 50%; transform: translate(-50%, 4px); }
+  .door:is(:hover, :focus-visible, .is-opening) .door-prompt,
+  .door-gallery:not(:has(.door:is(:hover, :focus-visible, .is-opening))) .door:first-child .door-prompt {
+    transform: translate(-50%, 0);
+  }
+}
+@media (hover: none) {
+  .door .door-prompt { opacity: 1; }
+}
+
+.story {
+  --story-progress: 0;
+  padding-block: clamp(64px, 13svh, 130px) clamp(72px, 20svh, 200px);
+  background:
+    radial-gradient(ellipse at 12% 22%, color-mix(in srgb, var(--accent) 10%, transparent), transparent 48%),
+    var(--paper);
+}
+.story-layout {
+  display: grid;
+  grid-template-columns: minmax(0, .88fr) minmax(0, 1.12fr);
+  gap: clamp(28px, 8vw, 120px);
+}
+.story-display {
+  position: sticky;
+  top: clamp(110px, 24svh, 240px);
+  align-self: start;
+}
+.story-readout {
+  position: relative;
+  isolation: isolate;
+  margin-top: 14px;
+}
+.story-dial {
+  position: absolute;
+  z-index: -1;
+  top: 50%;
+  left: 40%;
+  width: min(38vw, 450px);
+  aspect-ratio: 1;
+  border: 1px solid var(--line);
+  border-radius: 50%;
+  background:
+    radial-gradient(circle, transparent 52%, var(--line) 52.3%, transparent 52.8%, transparent 69%, var(--paper) 69.3%),
+    repeating-conic-gradient(from 0deg, var(--line) 0deg .32deg, transparent .32deg 7.5deg);
+  mask-image: radial-gradient(circle, transparent 66%, black 66.5%, black 70%, transparent 71%);
+  transform: translate(-50%, -50%) rotate(calc(var(--story-progress) * -115deg));
+  pointer-events: none;
+}
+.story-year {
+  display: flex;
+  width: max-content;
+  overflow: hidden;
+  color: var(--ink);
+  font: 800 clamp(4.8rem, 11vw, 10.5rem)/1 var(--display);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -.07em;
+}
+.story-year > span {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  width: .59em;
+  overflow: hidden;
+}
+.story-year span span { grid-area: 1 / 1; }
+.story-current, .story-count, .story-period {
+  font: 600 .88rem/1.45 var(--mono);
+  font-variant-numeric: tabular-nums;
+}
+.story-current { margin-top: 16px; color: var(--accent); }
+.story-meter { display: flex; align-items: center; gap: 14px; margin-top: 12px; color: var(--muted); }
+.story-meter-line {
+  width: min(40%, 150px);
+  height: 2px;
+  background: var(--line);
+}
+.story-meter-line::before {
+  content: "";
+  display: block;
+  width: 100%;
+  height: 100%;
+  background: var(--accent);
+  transform: scaleX(var(--story-progress));
+  transform-origin: left;
+}
+.story-timeline {
+  position: relative;
+  margin: clamp(48px, 14svh, 130px) 0 0;
+  padding: 0 0 0 clamp(22px, 3vw, 42px);
+  list-style: none;
+}
+.story-timeline::before {
+  content: "";
+  position: absolute;
+  inset: .7rem auto auto 0;
+  height: var(--story-rail, 100%);
+  width: 2px;
+  background: linear-gradient(to bottom, var(--accent) 0 calc(var(--story-progress) * 100%), var(--line) 0);
+}
+.story-milestone { position: relative; min-height: clamp(260px, 42svh, 420px); padding-bottom: 54px; }
+.story-milestone:last-child { padding-bottom: 0; min-height: clamp(180px, 28svh, 285px); }
+.story-milestone::before {
+  content: "";
+  position: absolute;
+  top: .25rem;
+  left: calc(-1 * clamp(22px, 3vw, 42px) + 1px);
+  width: 13px;
+  height: 13px;
+  border: 2px solid var(--accent);
+  border-radius: 50%;
+  background: var(--paper);
+  transform: translateX(-50%);
+  transition: background 240ms ease, box-shadow 240ms ease;
+}
+.story-milestone[aria-current]::before {
+  background: var(--accent);
+  box-shadow: 0 0 0 6px color-mix(in srgb, var(--accent) 20%, transparent);
+}
+.story-period { color: var(--accent); }
+.story-milestone h3 { margin: 9px 0 8px; font: 750 clamp(1.7rem, 3.4vw, 3rem)/1.04 var(--display); letter-spacing: -.045em; }
+.story-milestone p + p { margin-top: 12px; }
+.story-milestone p:not(.story-period) { max-width: 51ch; color: var(--muted); font-size: 1.05rem; line-height: 1.55; }
+.story-milestone .story-detail { font-weight: 700; }
+.story-milestone p.story-result { color: var(--accent); font-weight: 700; }
+.story-timeline.is-animated .story-milestone { transition: transform 320ms ease, opacity 320ms ease; }
+.story-timeline.is-animated .story-milestone:not([aria-current]) { opacity: .74; transform: translateX(7px); }
 
 .contact { padding: 50px 0 0; background: var(--wall); }
 .contact-inner { display: flex; align-items: end; justify-content: space-between; gap: 20px; flex-wrap: wrap; }
@@ -623,7 +752,17 @@ html:has(.room[open]) { overflow: hidden; }
   .door { flex: 1 0 140px; scroll-snap-align: start; padding-inline: 8px; }
   .door-frame { width: min(100%, 123px); }
   .door-name { padding-inline: 7px; font-size: .87rem; }
-  .story-grid { grid-template-columns: 1fr; gap: 24px; }
+  .story-layout { display: block; }
+  .story-display { top: 62px; z-index: 1; padding: 14px 0 18px; background: var(--paper); border-bottom: 1px solid var(--line); }
+  .story-display h2 { font-size: 2rem; }
+  .story-readout { display: grid; grid-template-columns: auto 1fr; gap: 2px 18px; margin-top: 8px; }
+  .story-year { grid-row: span 2; font-size: clamp(3rem, 14vw, 5.25rem); }
+  .story-current { margin-top: 0; align-self: end; }
+  .story-meter { margin-top: 0; }
+  .story-dial { display: none; }
+  .story-timeline { margin-top: 42px; }
+  .story-milestone { min-height: 36svh; }
+  .story-milestone:last-child { min-height: 32svh; }
 }
 
 @media (max-width: 355px) {
@@ -654,8 +793,9 @@ main { overflow: clip; }
 .project-detail h1 span { color: var(--accent); }
 .project-detail article > p:not(.project-stage) { max-width: 59ch; margin-top: 20px; font-size: 1.15rem; line-height: 1.6; }
 .project-detail:not([hidden]) article { animation: enter-room 300ms ease-out both; }
-.door-slab { backface-visibility: hidden; }
-.door.is-opening .door-handle { transform: rotate(14deg); }
+.door.is-opening .door-handle { transform: rotate(20deg); }
+.door.is-entering .door-prompt { opacity: 0; }
+
 .door-handle { transform-origin: left center; transition: transform 130ms ease; }
 @media(max-width: 500px) {
   .site-nav, .site-nav nav { gap: 9px; }
@@ -752,6 +892,7 @@ main { overflow: clip; }
               </span>
             </span>
             <span class="door-name">AI systems</span>
+            <span class="door-prompt" aria-hidden="true"><span>Click to enter</span><span>Entering…</span></span>
           </button>
           <button class="door door-realtime" type="button" data-door="realtime" aria-haspopup="dialog">
             <span class="door-light" aria-hidden="true"></span>
@@ -764,6 +905,7 @@ main { overflow: clip; }
               </span>
             </span>
             <span class="door-name">Real-time systems</span>
+            <span class="door-prompt" aria-hidden="true"><span>Click to enter</span><span>Entering…</span></span>
           </button>
           <button class="door door-web" type="button" data-door="web" aria-haspopup="dialog">
             <span class="door-light" aria-hidden="true"></span>
@@ -776,6 +918,7 @@ main { overflow: clip; }
               </span>
             </span>
             <span class="door-name">Interactive web</span>
+            <span class="door-prompt" aria-hidden="true"><span>Click to enter</span><span>Entering…</span></span>
           </button>
           <button class="door door-projects" type="button" data-door="projects">
             <span class="door-light" aria-hidden="true"></span>
@@ -788,42 +931,43 @@ main { overflow: clip; }
               </span>
             </span>
             <span class="door-name">Projects</span>
+            <span class="door-prompt" aria-hidden="true"><span>Click to enter</span><span>Entering…</span></span>
           </button>
         </div>
       </section>
 
       <section class="story" id="story" aria-labelledby="story-title">
-        <div class="frame">
-          <div class="story-header">
+        <div class="frame story-layout">
+          <div class="story-display">
             <h2 id="story-title">My story<span>.</span></h2>
-            <p>From school in Chennai to engineering, testing, and exploring AI.</p>
-          </div>
-          <div class="story-grid">
-            <div class="story-select" aria-label="Choose a milestone">
-              <button class="story-choice" type="button" aria-pressed="true" aria-controls="university" data-story="university"><span>2025–2029</span> University</button>
-              <button class="story-choice" type="button" aria-pressed="false" aria-controls="ambassador" data-story="ambassador"><span>2026</span> Gemini Student Ambassador</button>
-              <button class="story-choice" type="button" aria-pressed="false" aria-controls="school" data-story="school"><span>2013–2025</span> School</button>
-            </div>
-            <div class="story-panels" aria-live="polite">
-              <article class="story-panel" id="university" tabindex="-1">
-                <p class="story-period">2025–2029</p>
-                <h3>Shiv Nadar University Chennai</h3>
-                <p>B.Tech in Artificial Intelligence and Data Science</p>
-                <p class="story-result">8.45 / 10 CGPA</p>
-              </article>
-              <article class="story-panel" id="ambassador" tabindex="-1" hidden>
-                <p class="story-period">2026</p>
-                <h3>Google Gemini Student Ambassador</h3>
-                <p>I planned a hands-on Nano Banana session with live image generation and editing demos, activities, and surveys.</p>
-              </article>
-              <article class="story-panel" id="school" tabindex="-1" hidden>
-                <p class="story-period">2013–2025</p>
-                <h3>Don Bosco Matriculation Higher Secondary School</h3>
-                <p>Higher Secondary Certificate</p>
-                <p class="story-result">95% in HSC</p>
-              </article>
+            <div class="story-readout" aria-hidden="true">
+              <div class="story-dial"></div>
+              <p class="story-year"><span>2</span><span>0</span><span>2</span><span>6</span></p>
+              <p class="story-current">November 2026</p>
+              <div class="story-meter"><span class="story-count">1 / 3</span><span class="story-meter-line"></span></div>
             </div>
           </div>
+          <ol class="story-timeline" role="list">
+            <li class="story-milestone" aria-current="date" data-year="2026">
+              <p class="story-period"><time datetime="2026-11">November 2026</time></p>
+              <h3>Google Student Ambassador</h3>
+              <p class="story-detail">Gemini · Semester 2</p>
+              <p>Selected to represent Shiv Nadar University Chennai in the 2026 cohort. I planned a hands-on Nano Banana session where students could try generating and editing images with Gemini.</p>
+            </li>
+            <li class="story-milestone" data-year="2025">
+              <p class="story-period"><time datetime="2025">2025</time>–<time datetime="2029">2029</time></p>
+              <h3>Shiv Nadar University Chennai</h3>
+              <p class="story-detail">B.Tech in Artificial Intelligence and Data Science</p>
+              <p>I’ve applied what I’m learning to a campus bus tracker and to SimuCity AI, where I can test how agents respond to resource shortages.</p>
+              <p class="story-result">8.45 / 10 CGPA</p>
+            </li>
+            <li class="story-milestone" data-year="2013">
+              <p class="story-period"><time datetime="2013">2013</time>–<time datetime="2025">2025</time></p>
+              <h3>Don Bosco Matriculation Higher Secondary School</h3>
+              <p class="story-detail">Higher Secondary Certificate · 95%</p>
+              <p>I took part in inter-school quizzes, helped organize cultural events, and placed third in an inter-school teaser-making competition.</p>
+            </li>
+          </ol>
         </div>
       </section>
       <section class="project-floor" id="projects" hidden aria-labelledby="projects-title">
@@ -844,6 +988,7 @@ main { overflow: clip; }
               </span>
             </span>
             <span class="door-name">Campus Bus Tracking System</span>
+            <span class="door-prompt" aria-hidden="true"><span>Click to enter</span><span>Entering…</span></span>
           </button>
           <button class="door door-ai" type="button" data-door="simucity">
             <span class="door-light" aria-hidden="true"></span>
@@ -856,6 +1001,7 @@ main { overflow: clip; }
               </span>
             </span>
             <span class="door-name">SimuCity AI</span>
+            <span class="door-prompt" aria-hidden="true"><span>Click to enter</span><span>Entering…</span></span>
           </button>
           <button class="door door-projects" type="button" data-door="truthbench">
             <span class="door-light" aria-hidden="true"></span>
@@ -868,6 +1014,7 @@ main { overflow: clip; }
               </span>
             </span>
             <span class="door-name">TruthBench</span>
+            <span class="door-prompt" aria-hidden="true"><span>Click to enter</span><span>Entering…</span></span>
           </button>
         </div>
       </section>
@@ -1259,6 +1406,7 @@ async function openDoor(event) {
       const slab = button.querySelector(".door-slab");
       await Promise.allSettled(slab.getAnimations().map(animation => animation.finished));
       if (origin !== location.hash || stage.hidden) return;
+      button.classList.add("is-entering");
       const door = button.querySelector(".door-reveal").getBoundingClientRect();
       const wall = stage.getBoundingClientRect();
       const x = door.left + door.width / 2;
@@ -1268,7 +1416,7 @@ async function openDoor(event) {
       transition = stage.animate([
         { transform: "none" },
         { transform: `translate(${innerWidth / 2 - x}px, ${innerHeight / 2 - y}px) scale(${scale})` }
-      ], {duration: 540, easing: "cubic-bezier(.56,.02,.8,.54)", fill: "forwards"});
+      ], {duration: 540, easing: "cubic-bezier(.57,.08,.24,1)", fill: "forwards"});
       await transition.finished;
     }
     if (origin !== location.hash) return;
@@ -1287,6 +1435,7 @@ async function openDoor(event) {
     transition?.cancel();
     transition = null;
     stage.style.removeProperty("transform-origin");
+    button.classList.remove("is-entering");
     if (!room.open) {
       button.classList.remove("is-opening");
       activeDoor = null;
@@ -1315,19 +1464,79 @@ room.addEventListener("click", function closeFromBackdrop(event) {
   pressedBackdrop = false;
 });
 
-const milestones = document.querySelectorAll("[data-story]");
+const story = document.querySelector(".story");
+const timeline = story.querySelector(".story-timeline");
+const milestones = [...timeline.querySelectorAll(".story-milestone")];
+const storyDisplay = story.querySelector(".story-display");
+const yearDigits = [...story.querySelectorAll(".story-year > span")];
+const currentDate = story.querySelector(".story-current");
+const storyCount = story.querySelector(".story-count");
+let activeMilestone = 0;
+let storyFrame = 0;
 
-function showMilestone(event) {
-  for (const button of milestones) {
-    const selected = button === event.currentTarget;
-    button.setAttribute("aria-pressed", String(selected));
-    document.getElementById(button.dataset.story).hidden = !selected;
-  }
+function rollYear(year, direction) {
+  yearDigits.forEach((digit, index) => {
+    const next = year[index];
+    const current = digit.lastElementChild?.textContent ?? digit.textContent;
+    if (current === next) return;
+
+    const previous = document.createElement("span");
+    previous.textContent = current;
+    const incoming = document.createElement("span");
+    incoming.textContent = next;
+    digit.replaceChildren(incoming);
+    if (reducedMotion.matches) return;
+
+    digit.prepend(previous);
+    const timing = {duration: 430, delay: index * 24, easing: "cubic-bezier(.24,.68,.33,1)", fill: "both"};
+    previous.animate([
+      {transform: "translateY(0)"},
+      {transform: `translateY(${-100 * direction}%)`}
+    ], timing).finished.then(() => previous.remove(), () => previous.remove());
+    incoming.animate([
+      {transform: `translateY(${100 * direction}%)`},
+      {transform: "translateY(0)"}
+    ], timing);
+  });
 }
 
-for (const button of milestones) {
-  button.addEventListener("click", showMilestone);
+function updateStory() {
+  storyFrame = 0;
+  const bounds = story.getBoundingClientRect();
+  if (story.hidden || bounds.top > innerHeight || bounds.bottom < 0) return;
+
+  const positions = milestones.map(item => item.getBoundingClientRect().top);
+  const first = positions[0];
+  const distance = positions.at(-1) - first;
+  const activationLine = matchMedia("(max-width: 700px)").matches
+    ? Math.max(innerHeight * .49, storyDisplay.getBoundingClientRect().bottom + 12)
+    : innerHeight * .49;
+  const progress = Math.min(1, Math.max(0, (activationLine - first) / distance));
+  story.style.setProperty("--story-progress", progress);
+  story.style.setProperty("--story-rail", distance + "px");
+
+  const index = positions.reduce((closest, position, candidate) =>
+    Math.abs(position - activationLine) < Math.abs(positions[closest] - activationLine) ? candidate : closest, 0);
+  if (index === activeMilestone) return;
+
+  const milestone = milestones[index];
+  milestones[activeMilestone].removeAttribute("aria-current");
+  milestone.setAttribute("aria-current", "date");
+  rollYear(milestone.dataset.year, index > activeMilestone ? 1 : -1);
+  currentDate.textContent = milestone.querySelector(".story-period").textContent;
+  storyCount.textContent = `${index + 1} / ${milestones.length}`;
+  activeMilestone = index;
 }
+
+function scheduleStoryUpdate() {
+  if (!storyFrame) storyFrame = requestAnimationFrame(updateStory);
+}
+
+timeline.classList.add("is-animated");
+window.addEventListener("scroll", scheduleStoryUpdate, {passive: true});
+window.addEventListener("resize", scheduleStoryUpdate);
+window.addEventListener("hashchange", scheduleStoryUpdate);
+scheduleStoryUpdate();
     </script>
   </body>
 </html>
