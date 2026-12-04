@@ -76,7 +76,7 @@ button, a { -webkit-tap-highlight-color: transparent; }
   background: var(--header);
   backdrop-filter: blur(16px);
 }
-.site-nav { min-height: 69px; display: flex; align-items: center; gap: clamp(20px, 3vw, 42px); }
+.site-nav { position: relative; min-height: 69px; display: flex; align-items: center; gap: clamp(20px, 3vw, 42px); padding-right: 48px; }
 .wordmark { font: 800 1.85rem/.9 var(--display); letter-spacing: -.1em; text-decoration: none; }
 .wordmark span, h1 span, h2 span { color: var(--accent); }
 .site-nav nav { display: flex; align-items: center; gap: clamp(13px, 2.4vw, 34px); }
@@ -96,27 +96,58 @@ button, a { -webkit-tap-highlight-color: transparent; }
 }
 .clock time { color: var(--ink); font-weight: 700; }
 .light-switch {
-  display: grid;
-  flex: none;
-  place-items: center;
-  width: 46px;
-  height: 44px;
-  border: 1px solid var(--line);
-  border-radius: 8px;
-  background: var(--paper);
-  cursor: pointer;
-  box-shadow: 0 2px 0 var(--line);
+  --cord-length: 80px;
+  --pull-distance: 0px;
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: 44px;
+  height: calc(var(--cord-length) + 31px);
+  padding: 0;
+  border: 0;
+  border-radius: 7px;
+  background: transparent;
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
 }
-.switch-track {
-  display: block;
-  width: 15px;
-  height: 23px;
-  border: 1px solid #515951;
-  border-radius: 4px;
-  background: linear-gradient(#d8dacc 0 47%, #6f7b65 48% 100%);
-  box-shadow: inset 0 2px 1px #fff7, inset 0 -3px 1px #0003;
+.pull-chain, .pull-handle { position: absolute; left: 50%; pointer-events: none; }
+.pull-chain {
+  top: 0;
+  width: 5px;
+  height: calc(var(--cord-length) + var(--pull-distance) + 4px);
+  background:
+    radial-gradient(circle at 41% 32%, #fcdf9e 2%, #b48b50 39%, #614629 70%, transparent 74%) center top / 5px 5px repeat-y,
+    linear-gradient(90deg, transparent 36%, #71583a 39% 61%, transparent 64%);
+  filter: drop-shadow(1px 1px 1px #271b3390);
+  transform: translateX(-50%);
+  transition: height 230ms cubic-bezier(.15,.65,.36,1);
 }
-.light-switch[aria-pressed="true"] .switch-track { transform: rotate(180deg); }
+.pull-handle {
+  top: calc(var(--cord-length) + var(--pull-distance));
+  width: 18px;
+  height: 28px;
+  border: 1px solid #483527;
+  border-radius: 5px 5px 7px 7px;
+  background:
+    repeating-linear-gradient(90deg, transparent 0 2px, #100e1b35 3px 4px),
+    linear-gradient(105deg, #8e694d, #66432f 51%, #35271f);
+  box-shadow: inset 1px 1px 1px #f1c9a370, 1px 4px 6px #43342560;
+  transform: translateX(-50%);
+  transition: top 230ms cubic-bezier(.15,.65,.36,1);
+}
+.pull-handle::before {
+  position: absolute;
+  inset: 3px 3px auto;
+  height: 4px;
+  border-radius: 2px;
+  background: linear-gradient(90deg, #a47742, #efd597, #8f643b);
+  content: "";
+}
+.light-switch:hover .pull-handle { filter: brightness(1.15); }
+.light-switch.is-pulling { cursor: grabbing; }
+.light-switch.is-pulling :is(.pull-chain, .pull-handle) { transition: none; }
+.light-switch[aria-pressed="true"] .pull-handle::before { background: #c7e5a8; box-shadow: 0 0 5px #c7e5a880; }
 
 .hero {
   background:
@@ -566,11 +597,11 @@ html:has(.room[open]) { overflow: hidden; }
 
 @media (max-width: 700px) {
   .frame { width: calc(100% - 40px); }
-  .site-nav { min-height: 62px; gap: 17px; }
+  .site-nav { min-height: 62px; gap: 17px; padding-right: 44px; }
   .site-nav nav { gap: 14px; }
   .site-nav nav a { font-size: .88rem; }
   .clock { display: none; }
-  .light-switch { margin-left: auto; }
+  .light-switch { --cord-length: 59px; right: -4px; }
   .hero-grid { grid-template-columns: 1fr; gap: 30px; padding-top: 42px; padding-bottom: 24px; }
   .hero h1 { font-size: clamp(2.7rem, 10vw, 4.8rem); }
   .terminal-figure { width: min(90%, 440px); }
@@ -593,7 +624,6 @@ html:has(.room[open]) { overflow: hidden; }
 @media (max-width: 355px) {
   .frame { width: calc(100% - 32px); }
   .site-nav, .site-nav nav { gap: 11px; }
-  .light-switch { width: 39px; }
   .hero h1 { font-size: 2.65rem; }
 }
 
@@ -615,8 +645,9 @@ html:has(.room[open]) { overflow: hidden; }
           <a href="#contact">Contact</a>
         </nav>
         <p class="clock"><span>Chennai</span><time id="local-time"></time></p>
-        <button class="light-switch" id="theme-switch" type="button" aria-label="Dark theme" aria-pressed="false" title="Switch theme">
-          <span class="switch-track" aria-hidden="true"></span>
+        <button class="light-switch" id="theme-switch" type="button" aria-label="Dark theme" aria-pressed="false" title="Pull to switch theme">
+          <span class="pull-chain" aria-hidden="true"></span>
+          <span class="pull-handle" aria-hidden="true"></span>
         </button>
       </div>
     </header>
@@ -844,6 +875,33 @@ themeSwitch.addEventListener("click", function toggleTheme() {
     // The switch still works for the current page.
   }
 });
+
+let pullStart = null;
+
+themeSwitch.addEventListener("pointerdown", function startPull(event) {
+  if (event.button !== 0 || pullStart) return;
+
+  pullStart = { pointerId: event.pointerId, y: event.clientY };
+  themeSwitch.setPointerCapture(event.pointerId);
+  themeSwitch.classList.add("is-pulling");
+  themeSwitch.style.setProperty("--pull-distance", "3px");
+});
+
+themeSwitch.addEventListener("pointermove", function stretchCord(event) {
+  if (event.pointerId !== pullStart?.pointerId) return;
+
+  const distance = Math.min(44, Math.max(3, event.clientY - pullStart.y));
+  themeSwitch.style.setProperty("--pull-distance", `${distance}px`);
+});
+
+themeSwitch.addEventListener("lostpointercapture", function releaseCord(event) {
+  if (event.pointerId !== pullStart?.pointerId) return;
+
+  pullStart = null;
+  themeSwitch.classList.remove("is-pulling");
+  themeSwitch.style.removeProperty("--pull-distance");
+});
+
 systemTheme.addEventListener("change", followSystemTheme);
 followSystemTheme();
 

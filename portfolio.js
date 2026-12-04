@@ -37,6 +37,33 @@ themeSwitch.addEventListener("click", function toggleTheme() {
     // The switch still works for the current page.
   }
 });
+
+let pullStart = null;
+
+themeSwitch.addEventListener("pointerdown", function startPull(event) {
+  if (event.button !== 0 || pullStart) return;
+
+  pullStart = { pointerId: event.pointerId, y: event.clientY };
+  themeSwitch.setPointerCapture(event.pointerId);
+  themeSwitch.classList.add("is-pulling");
+  themeSwitch.style.setProperty("--pull-distance", "3px");
+});
+
+themeSwitch.addEventListener("pointermove", function stretchCord(event) {
+  if (event.pointerId !== pullStart?.pointerId) return;
+
+  const distance = Math.min(44, Math.max(3, event.clientY - pullStart.y));
+  themeSwitch.style.setProperty("--pull-distance", `${distance}px`);
+});
+
+themeSwitch.addEventListener("lostpointercapture", function releaseCord(event) {
+  if (event.pointerId !== pullStart?.pointerId) return;
+
+  pullStart = null;
+  themeSwitch.classList.remove("is-pulling");
+  themeSwitch.style.removeProperty("--pull-distance");
+});
+
 systemTheme.addEventListener("change", followSystemTheme);
 followSystemTheme();
 
