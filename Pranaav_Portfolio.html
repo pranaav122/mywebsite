@@ -832,7 +832,15 @@ html:has(.room[open]) { overflow: hidden; }
   background: var(--project-tone);
   content: "";
 }
-.project-floor:not([hidden]) .projects-intro { animation: enter-room 300ms ease-out both; }
+.project-floor.is-revealing {
+  display: block !important;
+  position: fixed;
+  z-index: 1;
+  inset: var(--projects-reveal-top, 0px) 0 0;
+  overflow: hidden;
+  pointer-events: none;
+  background: var(--paper);
+}
 main { overflow: clip; }
 @media (max-width: 720px) {
   .project-card { grid-template-columns: minmax(0, 1fr); }
@@ -1427,6 +1435,7 @@ const sections = [...document.querySelectorAll("main > section")];
 const projectsDoor = document.querySelector('[data-door="projects"]');
 const projectsLink = document.querySelector('nav a[href="#projects"]');
 let transition;
+let positioningProjects = false;
 
 function cameraFrames(button) {
   const door = button.querySelector(".door-reveal").getBoundingClientRect();
@@ -1439,6 +1448,21 @@ function cameraFrames(button) {
     {transformOrigin, transform: "none"},
     {transformOrigin, transform: `translate(${innerWidth / 2 - x}px, ${innerHeight / 2 - y}px) scale(${scale})`}
   ];
+}
+
+function revealProjects(door, timing) {
+  const header = document.querySelector(".site-header");
+  const top = header.getBoundingClientRect().bottom;
+  const width = document.documentElement.clientWidth;
+  const height = innerHeight;
+  projectFloor.style.setProperty("--projects-reveal-top", top + "px");
+  projectFloor.classList.add("is-revealing");
+  projectFloor.inert = true;
+
+  return projectFloor.animate([
+    {clipPath: `inset(${door.top - top}px ${width - door.right}px ${height - door.bottom}px ${door.left}px round 4px)`, opacity: .25},
+    {clipPath: "inset(0px round 0px)", opacity: 1}
+  ], timing);
 }
 
 function returnThroughDoor(button) {
@@ -1492,6 +1516,7 @@ async function openDoor(event) {
   const origin = location.hash;
   const name = button.dataset.door;
   const stage = button.closest("section");
+  let reveal;
   activeDoor = button;
   button.classList.add("is-opening");
   try {
@@ -1500,14 +1525,23 @@ async function openDoor(event) {
       await Promise.allSettled(slab.getAnimations().map(animation => animation.finished));
       if (origin !== location.hash || stage.hidden) return;
       button.classList.add("is-entering");
-      transition = stage.animate(cameraFrames(button), {
-        duration: 540, easing: "cubic-bezier(.57,.08,.24,1)", fill: "forwards"
-      });
+      const frames = cameraFrames(button);
+      const timing = {duration: 540, easing: "cubic-bezier(.57,.08,.24,1)", fill: "forwards"};
+      if (name === "projects") {
+        timing.duration = 730;
+        reveal = revealProjects(button.querySelector(".door-reveal").getBoundingClientRect(), timing);
+      }
+      transition = stage.animate(frames, timing);
       await transition.finished;
     }
     if (origin !== location.hash) return;
     if (name === "projects") {
       location.hash = "projects";
+      if (reveal) {
+        projectFloor.classList.remove("is-revealing");
+        projectFloor.inert = false;
+        displayRoute();
+      }
     } else {
       room.dataset.room = name;
       roomContent.replaceChildren(document.getElementById("room-" + name).content.cloneNode(true));
@@ -1516,6 +1550,12 @@ async function openDoor(event) {
   } catch (error) {
     if (error.name !== "AbortError") throw error;
   } finally {
+    if (reveal) {
+      reveal.cancel();
+      projectFloor.classList.remove("is-revealing");
+      projectFloor.inert = false;
+      projectFloor.style.removeProperty("--projects-reveal-top");
+    }
     transition?.cancel();
     transition = null;
     button.classList.remove("is-entering");
@@ -1526,11 +1566,28 @@ async function openDoor(event) {
   }
 }
 
-projectsLink.addEventListener("click", event => {
+projectsLink.addEventListener("click", async event => {
   if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey || !projectFloor.hidden) return;
   event.preventDefault();
-  if (activeDoor) return;
-  projectsDoor.scrollIntoView({block: "center", inline: "nearest", behavior: "instant"});
+  if (activeDoor || positioningProjects) return;
+  const origin = location.hash;
+  const box = projectsDoor.getBoundingClientRect();
+  if (!reducedMotion.matches && (box.top < 90 || box.bottom > innerHeight || box.right > innerWidth)) {
+    positioningProjects = true;
+    await new Promise(resolve => {
+      const timeout = setTimeout(finish, 620);
+      function finish() {
+        clearTimeout(timeout);
+        document.removeEventListener("scrollend", finish, true);
+        resolve();
+      }
+      document.addEventListener("scrollend", finish, {capture: true});
+      projectsDoor.scrollIntoView({block: "center", inline: "nearest", behavior: "smooth"});
+    });
+    positioningProjects = false;
+  }
+  if (origin !== location.hash || activeDoor) return;
+  projectsDoor.scrollIntoView({block: "nearest", inline: "nearest", behavior: "instant"});
   projectsDoor.focus({preventScroll: true});
   projectsDoor.click();
 });
