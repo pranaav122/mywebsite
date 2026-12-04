@@ -1211,7 +1211,19 @@ function mountRope() {
     const restingUpper = freeLength * (held ?? count);
     const upper = pin ? Math.max(restingUpper, Math.hypot(pin.x, pin.y)) : rest;
     const desired = upper + rest - restingUpper;
-    length = Math.max(desired, length + (desired - length) * .055);
+    const priorLength = length;
+    length = Math.max(desired, length + (desired - length) * .035);
+    if (!pin && length < priorLength) {
+      // Reeling in removes cord. Move both position samples so the reel
+      // does not turn the entire pull distance into an upward impulse.
+      const ratio = length / priorLength;
+      for (const p of points) {
+        p.x *= ratio;
+        p.oldX *= ratio;
+        p.y *= ratio;
+        p.oldY *= ratio;
+      }
+    }
     const upperLink = (length - (rest - restingUpper)) / (held ?? count);
 
     for (let i = 1; i <= count; i++) {
