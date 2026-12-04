@@ -845,20 +845,21 @@ html:has(.room[open]) { overflow: hidden; }
 .project-copy .project-source { --reveal-delay: 195ms; }
 .project-flow { --reveal-delay: 115ms; }
 
-@media (min-width: 721px) and (min-height: 420px) and (prefers-reduced-motion: no-preference) {
+@media (prefers-reduced-motion: no-preference) {
   .project-card {
+    --stack-offset: 0px;
     position: sticky;
-    top: 84px;
-    min-height: min(76svh, 580px);
+    top: min(calc(var(--stack-header, 69px) + 14px + var(--stack-offset)), var(--stack-fit, 100vh));
     transform-origin: center top;
     transition: scale 340ms ease;
   }
-  .project-card:nth-child(2) { top: 98px; }
-  .project-card:nth-child(3) { top: 112px; }
+  .project-card:nth-child(2) { --stack-offset: 14px; }
+  .project-card:nth-child(3) { --stack-offset: 28px; }
   .project-card.is-covered:not(:focus-within) { scale: .968; }
   .project-card:focus-within { z-index: 1; }
 }
 @media (min-width: 721px) {
+  .project-card { min-height: min(76svh, 580px); }
   .project-card:nth-child(even) { grid-template-columns: minmax(0, 1fr) minmax(0, 1.45fr); }
   .project-card:nth-child(even) .project-flow { grid-column: 1; grid-row: 1; }
   .project-card:nth-child(even) .project-copy { grid-column: 2; grid-row: 1; }
@@ -1507,7 +1508,22 @@ if ("IntersectionObserver" in window && !reducedMotion.matches) {
   }
 }
 window.addEventListener("scroll", scheduleProjectStack, {passive: true});
-window.addEventListener("resize", scheduleProjectStack);
+function fitProjectStack() {
+  if (projectFloor.hidden) return;
+  const headerHeight = document.querySelector(".site-header").offsetHeight;
+  projectFloor.style.setProperty("--stack-header", headerHeight + "px");
+  for (const card of projectCards) {
+    // Tall cards scroll until their bottom is reachable before they pin.
+    card.style.setProperty("--stack-fit", (innerHeight - card.offsetHeight - 12) + "px");
+  }
+  scheduleProjectStack();
+}
+
+window.addEventListener("resize", fitProjectStack);
+if ("ResizeObserver" in window) {
+  const projectSizes = new ResizeObserver(fitProjectStack);
+  projectCards.forEach(card => projectSizes.observe(card));
+}
 
 function cameraFrames(button) {
   const door = button.querySelector(".door-reveal").getBoundingClientRect();
@@ -1569,7 +1585,7 @@ function displayRoute(event) {
     if (projectCard) projectCard.scrollIntoView({behavior: "instant"});
     else window.scrollTo({top: 0, behavior: "instant"});
     projectCard?.classList.remove("reveal-pending");
-    scheduleProjectStack();
+    fitProjectStack();
     (projectCard?.querySelector("h2") ?? projectFloor.querySelector("h1")).focus({preventScroll: true});
   } else {
     target?.scrollIntoView({behavior: "instant"});
