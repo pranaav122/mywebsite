@@ -1,3 +1,13 @@
+@property --paper { syntax: "<color>"; inherits: true; initial-value: #efeee6; }
+@property --wall { syntax: "<color>"; inherits: true; initial-value: #deded0; }
+@property --wall-base { syntax: "<color>"; inherits: true; initial-value: #c9cbbc; }
+@property --floor { syntax: "<color>"; inherits: true; initial-value: #c7bfaa; }
+@property --ink { syntax: "<color>"; inherits: true; initial-value: #242921; }
+@property --muted { syntax: "<color>"; inherits: true; initial-value: #50584e; }
+@property --accent { syntax: "<color>"; inherits: true; initial-value: #375945; }
+@property --header { syntax: "<color>"; inherits: true; initial-value: #eeeee5ed; }
+@property --lamp { syntax: "<color>"; inherits: true; initial-value: #fffbe1; }
+:root { transition: --paper 320ms ease, --wall 320ms ease, --wall-base 320ms ease, --floor 320ms ease, --ink 320ms ease, --muted 320ms ease, --accent 320ms ease, --header 320ms ease, --lamp 320ms ease; }
 :root {
   color-scheme: light;
   --paper: #efeee6;

@@ -46,6 +46,18 @@ function mountRope() {
   const points = Array.from({ length: count + 1 }, () => ({ x: 0, y: 0, vx: 0, vy: 0 }));
   let rest, grip, lastPointer, frame = 0, previous = 0;
   let suppressClick = false;
+  let tug = null;
+
+  function clickCord() {
+    if (grip || tug) return;
+    if (reducedMotion.matches) {
+      toggleTheme();
+      return;
+    }
+    const end = points[count];
+    tug = { start: performance.now(), x: end.x, y: end.y, switched: false };
+    wake();
+  }
 
   function draw() {
     const end = points[count];
@@ -63,7 +75,7 @@ function mountRope() {
   }
 
   function reset() {
-    rest = innerWidth <= 700 ? 82 : Math.min(185, Math.max(105, innerHeight * .22));
+    rest = innerWidth <= 700 ? 82 : Math.min(248, Math.max(170, innerHeight * .3));
     points.forEach((p, i) => Object.assign(p, {x: 0, y: rest * i / count, vx: 0, vy: 0}));
     draw();
   }
@@ -98,9 +110,26 @@ function mountRope() {
     previous = now;
     step(dt / 2);
     const activity = step(dt / 2);
+    if (tug) {
+      const phase = Math.min(1, Math.max(0, (now - tug.start) / 150));
+      const eased = Math.sin(phase * Math.PI / 2);
+      const end = points[count];
+      const travel = innerWidth <= 700 ? 54 : 74;
+      end.x = tug.x - 9 * eased;
+      end.y = tug.y + travel * eased;
+      if (eased >= .8 && !tug.switched) {
+        toggleTheme();
+        tug.switched = true;
+      }
+      if (phase === 1) {
+        end.vx = 135;
+        end.vy = -195;
+        tug = null;
+      }
+    }
     draw();
     frame = 0;
-    if (activity > .18) wake();
+    if (tug || activity > .18) wake();
     else if (!grip) reset();
   }
 
@@ -123,7 +152,7 @@ function mountRope() {
   }
 
   function grab(event) {
-    if (grip || event.button !== 0) return;
+    if (grip || tug || event.button !== 0) return;
     const cursor = local(event);
     const index = event.currentTarget === themeSwitch ? count : nearest(cursor).index;
     const p = points[index];
@@ -176,7 +205,7 @@ function mountRope() {
     control.addEventListener("pointercancel", release);
     control.addEventListener("lostpointercapture", release);
     control.addEventListener("click", event => {
-      if (!suppressClick || event.detail === 0) toggleTheme();
+      if (!suppressClick || event.detail === 0) clickCord();
       suppressClick = false;
     });
   }
