@@ -575,6 +575,7 @@ button, a { -webkit-tap-highlight-color: transparent; }
   top: clamp(110px, 24svh, 240px);
   align-self: start;
 }
+.story-display h2 { position: relative; z-index: 1; }
 .story-readout {
   position: relative;
   isolation: isolate;
@@ -583,9 +584,10 @@ button, a { -webkit-tap-highlight-color: transparent; }
 .story-dial {
   position: absolute;
   z-index: -1;
-  top: 50%;
-  left: 40%;
-  width: min(38vw, 450px);
+  top: 52%;
+  left: 41%;
+  width: min(33vw, 400px);
+  opacity: .55;
   aspect-ratio: 1;
   border: 1px solid var(--line);
   border-radius: 50%;
@@ -794,7 +796,8 @@ main { overflow: clip; }
 .project-detail article > p:not(.project-stage) { max-width: 59ch; margin-top: 20px; font-size: 1.15rem; line-height: 1.6; }
 .project-detail:not([hidden]) article { animation: enter-room 300ms ease-out both; }
 .door.is-opening .door-handle { transform: rotate(20deg); }
-.door.is-entering .door-prompt { opacity: 0; }
+.door.is-entering .door-prompt, .door.is-returning .door-prompt { opacity: 0; }
+.door.is-returning .door-slab { transform: rotateY(-95deg); transition: none; }
 
 .door-handle { transform-origin: left center; transition: transform 130ms ease; }
 @media(max-width: 500px) {
@@ -1370,21 +1373,61 @@ const sections = [...document.querySelectorAll("main > section")];
 let lastProjectDoor;
 let transition;
 
-function displayRoute() {
+function cameraFrames(button) {
+  const door = button.querySelector(".door-reveal").getBoundingClientRect();
+  const wall = button.closest("section").getBoundingClientRect();
+  const x = door.left + door.width / 2;
+  const y = door.top + door.height / 2;
+  const scale = 1.15 * Math.max(innerWidth / door.width, innerHeight / door.height);
+  const transformOrigin = `${x - wall.left}px ${y - wall.top}px`;
+  return [
+    {transformOrigin, transform: "none"},
+    {transformOrigin, transform: `translate(${innerWidth / 2 - x}px, ${innerHeight / 2 - y}px) scale(${scale})`}
+  ];
+}
+
+function returnThroughDoor(button) {
+  button.scrollIntoView({block: "nearest", inline: "nearest", behavior: "instant"});
+  if (reducedMotion.matches) return;
+
+  activeDoor = button;
+  button.classList.add("is-returning");
+  const camera = button.closest("section").animate(cameraFrames(button).reverse(), {
+    duration: 460, easing: "cubic-bezier(.2,.7,.35,1)"
+  });
+  transition = camera;
+  const finishReturn = () => {
+    button.classList.remove("is-returning");
+    if (transition === camera) transition = null;
+    if (activeDoor === button) activeDoor = null;
+  };
+  camera.finished.then(finishReturn, finishReturn);
+}
+
+function displayRoute(event) {
   transition?.cancel();
   if (room.open) room.close();
   const target = document.getElementById(location.hash.slice(1));
+  const previousHash = event ? new URL(event.oldURL).hash : "";
+  const returnedProject = target === projectFloor && previousHash.startsWith("#projects/")
+    ? doorButtons.find(door => previousHash === "#projects/" + door.dataset.door)
+    : null;
   const projectPage = target === projectFloor || target?.matches(".project-detail");
   for (const section of sections) {
     section.hidden = projectPage ? section !== target : section.matches(".project-floor, .project-detail");
   }
   if (projectPage) {
     window.scrollTo({top: 0, behavior: "instant"});
-    const focus = target === projectFloor && lastProjectDoor ? lastProjectDoor : target.querySelector("h1");
+    const focus = returnedProject ?? (target === projectFloor && lastProjectDoor ? lastProjectDoor : target.querySelector("h1"));
     focus.focus({preventScroll: true});
+    if (returnedProject) returnThroughDoor(returnedProject);
   } else {
     target?.scrollIntoView({behavior: "instant"});
-    if (target?.id === "studio") document.querySelector('[data-door="projects"]').focus({preventScroll:true});
+    if (target?.id === "studio") {
+      const projectsDoor = document.querySelector('[data-door="projects"]');
+      projectsDoor.focus({preventScroll: true});
+      if (previousHash === "#projects") returnThroughDoor(projectsDoor);
+    }
   }
   document.querySelector('nav a[href="#projects"]').setAttribute("aria-current", projectPage ? "page" : "false");
 }
@@ -1407,16 +1450,9 @@ async function openDoor(event) {
       await Promise.allSettled(slab.getAnimations().map(animation => animation.finished));
       if (origin !== location.hash || stage.hidden) return;
       button.classList.add("is-entering");
-      const door = button.querySelector(".door-reveal").getBoundingClientRect();
-      const wall = stage.getBoundingClientRect();
-      const x = door.left + door.width / 2;
-      const y = door.top + door.height / 2;
-      const scale = 1.15 * Math.max(innerWidth / door.width, innerHeight / door.height);
-      stage.style.transformOrigin = (x - wall.left) + "px " + (y - wall.top) + "px";
-      transition = stage.animate([
-        { transform: "none" },
-        { transform: `translate(${innerWidth / 2 - x}px, ${innerHeight / 2 - y}px) scale(${scale})` }
-      ], {duration: 540, easing: "cubic-bezier(.57,.08,.24,1)", fill: "forwards"});
+      transition = stage.animate(cameraFrames(button), {
+        duration: 540, easing: "cubic-bezier(.57,.08,.24,1)", fill: "forwards"
+      });
       await transition.finished;
     }
     if (origin !== location.hash) return;
@@ -1434,7 +1470,6 @@ async function openDoor(event) {
   } finally {
     transition?.cancel();
     transition = null;
-    stage.style.removeProperty("transform-origin");
     button.classList.remove("is-entering");
     if (!room.open) {
       button.classList.remove("is-opening");
