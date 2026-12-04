@@ -28,7 +28,7 @@ function followSystemTheme() {
   applyTheme(chosenTheme ?? (systemTheme.matches ? "dark" : "light"));
 }
 
-themeSwitch.addEventListener("click", function toggleTheme() {
+function toggleTheme() {
   chosenTheme = root.dataset.theme === "dark" ? "light" : "dark";
   applyTheme(chosenTheme);
   try {
@@ -36,34 +36,156 @@ themeSwitch.addEventListener("click", function toggleTheme() {
   } catch {
     // The switch still works for the current page.
   }
-});
+}
 
-let pullStart = null;
+function mountRope() {
+  const layer = document.querySelector(".rope-layer");
+  const paths = [...layer.querySelectorAll("path")];
+  const hit = layer.querySelector(".rope-hit");
+  const count = 18;
+  const points = Array.from({ length: count + 1 }, () => ({ x: 0, y: 0, vx: 0, vy: 0 }));
+  let rest, grip, lastPointer, frame = 0, previous = 0;
+  let suppressClick = false;
 
-themeSwitch.addEventListener("pointerdown", function startPull(event) {
-  if (event.button !== 0 || pullStart) return;
+  function draw() {
+    const end = points[count];
+    const before = points[count - 1];
+    let path = "M 22 0";
+    for (let i = 1; i < count; i++) {
+      const a = points[i], b = points[i + 1];
+      path += ` Q ${22 + a.x} ${a.y} ${22 + (a.x + b.x) / 2} ${(a.y + b.y) / 2}`;
+    }
+    path += ` L ${22 + end.x} ${end.y}`;
+    for (const element of paths) element.setAttribute("d", path);
+    themeSwitch.style.setProperty("--rope-x", end.x + "px");
+    themeSwitch.style.setProperty("--rope-y", end.y + "px");
+    themeSwitch.style.setProperty("--rope-angle", -Math.atan2(end.x - before.x, end.y - before.y) + "rad");
+  }
 
-  pullStart = { pointerId: event.pointerId, y: event.clientY };
-  themeSwitch.setPointerCapture(event.pointerId);
-  themeSwitch.classList.add("is-pulling");
-  themeSwitch.style.setProperty("--pull-distance", "3px");
-});
+  function reset() {
+    rest = innerWidth <= 700 ? 82 : Math.min(185, Math.max(105, innerHeight * .22));
+    points.forEach((p, i) => Object.assign(p, {x: 0, y: rest * i / count, vx: 0, vy: 0}));
+    draw();
+  }
 
-themeSwitch.addEventListener("pointermove", function stretchCord(event) {
-  if (event.pointerId !== pullStart?.pointerId) return;
+  function step(dt) {
+    // Neighbor springs carry sideways motion along the cord. Each node also
+    // returns toward its hanging position, with the grabbed node pinned.
+    let activity = 0;
+    for (let i = 1; i <= count; i++) {
+      const p = points[i], t = i / count;
+      const ratio = grip ? Math.min(i / grip.index, 1) : 0;
+      const targetX = grip ? grip.x * ratio : 0;
+      const targetY = rest * t + (grip ? (grip.y - rest * grip.index / count) * ratio : 0);
+      if (grip && i === grip.index) {
+        Object.assign(p, { x: grip.x, y: grip.y, vx: 0, vy: 0 });
+        continue;
+      }
+      const a = points[i - 1], b = points[i + 1];
+      const bendX = b ? a.x + b.x - 2 * p.x : a.x - p.x;
+      const bendY = b ? a.y + b.y - 2 * p.y : a.y + rest / count - p.y;
+      const stiffness = 47 + (1 - t) * 105;
+      p.vx += ((targetX - p.x) * stiffness + bendX * 160 - p.vx * 8) * dt;
+      p.vy += ((targetY - p.y) * stiffness + bendY * 160 - p.vy * 9) * dt;
+      activity = Math.max(activity, Math.abs(p.vx), Math.abs(p.vy), Math.abs(targetX - p.x), Math.abs(targetY - p.y));
+    }
+    for (const p of points) { p.x += p.vx * dt; p.y += p.vy * dt; }
+    return activity;
+  }
 
-  const distance = Math.min(44, Math.max(3, event.clientY - pullStart.y));
-  themeSwitch.style.setProperty("--pull-distance", `${distance}px`);
-});
+  function animate(now) {
+    const dt = previous ? Math.min((now - previous) / 1000, .032) : .016;
+    previous = now;
+    step(dt / 2);
+    const activity = step(dt / 2);
+    draw();
+    frame = 0;
+    if (activity > .18) wake();
+    else if (!grip) reset();
+  }
 
-themeSwitch.addEventListener("lostpointercapture", function releaseCord(event) {
-  if (event.pointerId !== pullStart?.pointerId) return;
+  function wake() {
+    if (!frame) frame = requestAnimationFrame(animate);
+  }
 
-  pullStart = null;
-  themeSwitch.classList.remove("is-pulling");
-  themeSwitch.style.removeProperty("--pull-distance");
-});
+  function local(event) {
+    const box = layer.getBoundingClientRect();
+    return { x: event.clientX - box.left - 22, y: event.clientY - box.top };
+  }
 
+  function nearest(cursor) {
+    let index = 1, distance = Infinity;
+    for (let i = 1; i <= count; i++) {
+      const d = Math.hypot(points[i].x - cursor.x, points[i].y - cursor.y);
+      if (d < distance) { distance = d; index = i; }
+    }
+    return { index, distance };
+  }
+
+  function grab(event) {
+    if (grip || event.button !== 0) return;
+    const cursor = local(event);
+    const index = event.currentTarget === themeSwitch ? count : nearest(cursor).index;
+    const p = points[index];
+    grip = { id: event.pointerId, index, x: p.x, y: p.y, start: cursor,
+      offsetX: p.x - cursor.x, offsetY: p.y - cursor.y, moved: false, switched: false };
+    suppressClick = false;
+    event.currentTarget.setPointerCapture(event.pointerId);
+    themeSwitch.classList.add("is-pulling");
+  }
+
+  function move(event) {
+    const cursor = local(event);
+    if (grip) {
+      if (grip.id !== event.pointerId) return;
+      const dy = cursor.y - grip.start.y;
+      grip.moved ||= Math.hypot(cursor.x - grip.start.x, dy) > 6;
+      grip.x = cursor.x + grip.offsetX;
+      grip.y = Math.max(4, cursor.y + grip.offsetY);
+      if (dy > 45 && !grip.switched) { toggleTheme(); grip.switched = true; }
+      if (reducedMotion.matches) {
+        points.forEach((p, i) => {
+          const ratio = Math.min(i / grip.index, 1);
+          p.x = grip.x * ratio;
+          p.y = rest * i / count + (grip.y - rest * grip.index / count) * ratio;
+        });
+        draw();
+      } else wake();
+    } else if (lastPointer && event.pointerType === "mouse" && !reducedMotion.matches) {
+      const near = nearest(cursor);
+      if (near.distance < 30) {
+        points[near.index].vx += Math.max(-160, Math.min(160, (cursor.x - lastPointer.x) * 12));
+        wake();
+      }
+    }
+    lastPointer = cursor;
+  }
+
+  function release(event) {
+    if (!grip || grip.id !== event.pointerId) return;
+    suppressClick = grip.moved || grip.switched || event.type !== "pointerup";
+    grip = null;
+    themeSwitch.classList.remove("is-pulling");
+    if (reducedMotion.matches) reset();
+    else wake();
+  }
+
+  for (const control of [themeSwitch, hit]) {
+    control.addEventListener("pointerdown", grab);
+    control.addEventListener("pointerup", release);
+    control.addEventListener("pointercancel", release);
+    control.addEventListener("lostpointercapture", release);
+    control.addEventListener("click", event => {
+      if (!suppressClick || event.detail === 0) toggleTheme();
+      suppressClick = false;
+    });
+  }
+  window.addEventListener("pointermove", move, { passive: true });
+  window.addEventListener("resize", reset);
+  reset();
+}
+
+mountRope();
 systemTheme.addEventListener("change", followSystemTheme);
 followSystemTheme();
 

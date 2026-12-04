@@ -86,46 +86,41 @@ button, a { -webkit-tap-highlight-color: transparent; }
   white-space: nowrap;
 }
 .clock time { color: var(--ink); font-weight: 700; }
-.light-switch {
-  --cord-length: 80px;
-  --pull-distance: 0px;
+.rope-layer, .light-switch {
   position: absolute;
-  top: 0;
   right: 0;
+  top: 0;
   width: 44px;
-  height: calc(var(--cord-length) + 31px);
-  padding: 0;
+}
+.rope-layer { height: 1px; overflow: visible; pointer-events: none; }
+.rope-layer path { fill: none; stroke-linecap: round; }
+.rope-edge { stroke: #705437; stroke-width: 4; }
+.rope-fibre { stroke: #dbc69b; stroke-width: 2.6; stroke-dasharray: 2 2; }
+.rope-hit { stroke: transparent; stroke-width: 22; pointer-events: stroke; cursor: grab; touch-action: none; }
+.light-switch {
+  --cord-length: clamp(105px, 22vh, 185px);
+  height: 44px;
+  display: grid;
+  place-items: center;
   border: 0;
-  border-radius: 7px;
+  border-radius: 8px;
+  padding: 0;
   background: transparent;
+  transform: translate(var(--rope-x, 0px), calc(var(--rope-y, var(--cord-length)) - 8px));
   cursor: grab;
   touch-action: none;
   user-select: none;
 }
-.pull-chain, .pull-handle { position: absolute; left: 50%; pointer-events: none; }
-.pull-chain {
-  top: 0;
-  width: 5px;
-  height: calc(var(--cord-length) + var(--pull-distance) + 4px);
-  background:
-    radial-gradient(circle at 41% 32%, #fcdf9e 2%, #b48b50 39%, #614629 70%, transparent 74%) center top / 5px 5px repeat-y,
-    linear-gradient(90deg, transparent 36%, #71583a 39% 61%, transparent 64%);
-  filter: drop-shadow(1px 1px 1px #271b3390);
-  transform: translateX(-50%);
-  transition: height 230ms cubic-bezier(.15,.65,.36,1);
-}
 .pull-handle {
-  top: calc(var(--cord-length) + var(--pull-distance));
+  position: relative;
   width: 18px;
   height: 28px;
   border: 1px solid #483527;
   border-radius: 5px 5px 7px 7px;
-  background:
-    repeating-linear-gradient(90deg, transparent 0 2px, #100e1b35 3px 4px),
-    linear-gradient(105deg, #8e694d, #66432f 51%, #35271f);
+  background: repeating-linear-gradient(90deg, transparent 0 2px, #100e1b35 3px 4px), linear-gradient(105deg, #8e694d, #66432f 51%, #35271f);
+  transform-origin: top center;
+  transform: rotate(var(--rope-angle, 0rad));
   box-shadow: inset 1px 1px 1px #f1c9a370, 1px 4px 6px #43342560;
-  transform: translateX(-50%);
-  transition: top 230ms cubic-bezier(.15,.65,.36,1);
 }
 .pull-handle::before {
   position: absolute;
@@ -137,7 +132,7 @@ button, a { -webkit-tap-highlight-color: transparent; }
 }
 .light-switch:hover .pull-handle { filter: brightness(1.15); }
 .light-switch.is-pulling { cursor: grabbing; }
-.light-switch.is-pulling :is(.pull-chain, .pull-handle) { transition: none; }
+
 .light-switch[aria-pressed="true"] .pull-handle::before { background: #c7e5a8; box-shadow: 0 0 5px #c7e5a880; }
 
 .hero {
@@ -592,7 +587,7 @@ html:has(.room[open]) { overflow: hidden; }
   .site-nav nav { gap: 14px; }
   .site-nav nav a { font-size: .88rem; }
   .clock { display: none; }
-  .light-switch { --cord-length: 59px; right: -4px; }
+  .light-switch { --cord-length: 82px; }
   .hero-grid { grid-template-columns: 1fr; gap: 30px; padding-top: 42px; padding-bottom: 24px; }
   .hero h1 { font-size: clamp(2.7rem, 10vw, 4.8rem); }
   .terminal-figure { width: min(90%, 440px); }
