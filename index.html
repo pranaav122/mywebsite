@@ -1,0 +1,214 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#eae9df">
+    <meta name="description" content="Meet Pranaav Ramakrishna, an AI and Data Science student in Chennai. Explore his interests in AI systems, real-time applications, and interactive web experiences.">
+    <title>Pranaav Ramakrishna</title>
+    <link rel="stylesheet" href="styles.css">
+    <script src="portfolio.js" defer></script>
+  </head>
+  <body>
+    <a class="skip-link" href="#main">Skip to content</a>
+
+    <header class="site-header">
+      <div class="site-nav frame">
+        <a class="wordmark" href="#home" aria-label="Pranaav Ramakrishna, home">pr<span>.</span></a>
+        <nav aria-label="Main navigation">
+          <a href="#studio">Explore</a>
+          <a href="#story">My story</a>
+          <a href="#contact">Contact</a>
+        </nav>
+        <p class="clock"><span>Chennai</span><time id="local-time"></time></p>
+        <button class="light-switch" id="theme-switch" type="button" aria-label="Dark theme" aria-pressed="false" title="Switch theme">
+          <span class="switch-track" aria-hidden="true"></span>
+        </button>
+      </div>
+    </header>
+
+    <main id="main" tabindex="-1">
+      <section class="hero" id="home" aria-labelledby="home-title">
+        <div class="frame hero-grid">
+          <div class="hero-copy">
+            <p class="hero-note">Shiv Nadar University Chennai</p>
+            <h1 id="home-title">Hi, I’m Pranaav<br>Ramakrishna<span>.</span></h1>
+            <p class="intro">I study <strong>AI &amp; Data Science</strong> and build real-time applications and interactive experiences for the web.</p>
+            <div class="hero-actions">
+              <a class="button button-primary" href="#studio">Explore my interests</a>
+              <a class="button button-outline" href="#contact">Get in touch</a>
+            </div>
+          </div>
+
+          <figure class="terminal-figure" aria-label="An interactive terminal with three fields of interest">
+            <div class="terminal-shadow" aria-hidden="true"></div>
+            <div class="terminal">
+              <div class="terminal-top" aria-hidden="true"></div>
+              <div class="terminal-side" aria-hidden="true">
+                <span></span><span></span><span></span><span></span><span></span><span></span>
+              </div>
+              <div class="terminal-face">
+                <div class="terminal-bezel">
+                  <div class="terminal-screen">
+                    <div class="screen-art" aria-hidden="true">
+                      <i class="orbit"></i><i class="orbit"></i><i class="orbit"></i>
+                      <i class="node"></i><i class="node"></i><i class="node"></i>
+                    </div>
+                    <p class="screen-label" aria-live="polite" id="screen-label">AI systems</p>
+                  </div>
+                </div>
+                <div class="terminal-controls">
+                  <span class="terminal-brand" aria-hidden="true"><i></i> PR<span> / </span>01</span>
+                  <button class="terminal-dial" id="terminal-dial" type="button" aria-label="Show next interest" title="Show next interest">
+                    <span aria-hidden="true"></span>
+                  </button>
+                </div>
+              </div>
+            </div>
+            <figcaption>Turn the dial to browse my interests</figcaption>
+          </figure>
+        </div>
+        <div class="hero-base frame">
+          <span>B.Tech · 2025–2029</span>
+          <a href="#studio">Find the doors <span aria-hidden="true">↓</span></a>
+        </div>
+      </section>
+
+      <section class="studio" id="studio" aria-labelledby="studio-title">
+        <div class="frame studio-heading">
+          <h2 id="studio-title">Open a door<span>.</span></h2>
+          <p>Three areas I’m exploring.</p>
+        </div>
+
+        <div class="frame door-gallery">
+          <button class="door door-ai" type="button" data-door="ai" aria-haspopup="dialog">
+            <span class="door-light" aria-hidden="true"></span>
+            <span class="door-frame" aria-hidden="true">
+              <span class="door-reveal"></span>
+              <span class="door-slab">
+                <span class="door-window"><i></i><i></i><i></i></span>
+                <span class="door-number">01</span>
+                <span class="door-handle"></span>
+              </span>
+            </span>
+            <span class="door-name">AI systems</span>
+          </button>
+          <button class="door door-realtime" type="button" data-door="realtime" aria-haspopup="dialog">
+            <span class="door-light" aria-hidden="true"></span>
+            <span class="door-frame" aria-hidden="true">
+              <span class="door-reveal"></span>
+              <span class="door-slab">
+                <span class="door-window"><i></i><i></i><i></i></span>
+                <span class="door-number">02</span>
+                <span class="door-handle"></span>
+              </span>
+            </span>
+            <span class="door-name">Real-time systems</span>
+          </button>
+          <button class="door door-web" type="button" data-door="web" aria-haspopup="dialog">
+            <span class="door-light" aria-hidden="true"></span>
+            <span class="door-frame" aria-hidden="true">
+              <span class="door-reveal"></span>
+              <span class="door-slab">
+                <span class="door-window"><i></i><i></i><i></i></span>
+                <span class="door-number">03</span>
+                <span class="door-handle"></span>
+              </span>
+            </span>
+            <span class="door-name">Interactive web</span>
+          </button>
+        </div>
+      </section>
+
+      <section class="story" id="story" aria-labelledby="story-title">
+        <div class="frame">
+          <div class="story-header">
+            <h2 id="story-title">My story<span>.</span></h2>
+            <p>From school in Chennai to engineering, testing, and exploring AI.</p>
+          </div>
+          <div class="story-grid">
+            <div class="story-select" aria-label="Choose a milestone">
+              <button class="story-choice" type="button" aria-pressed="true" aria-controls="university" data-story="university"><span>2025–2029</span> University</button>
+              <button class="story-choice" type="button" aria-pressed="false" aria-controls="ambassador" data-story="ambassador"><span>2026</span> Gemini Student Ambassador</button>
+              <button class="story-choice" type="button" aria-pressed="false" aria-controls="school" data-story="school"><span>2013–2025</span> School</button>
+            </div>
+            <div class="story-panels" aria-live="polite">
+              <article class="story-panel" id="university" tabindex="-1">
+                <p class="story-period">2025–2029</p>
+                <h3>Shiv Nadar University Chennai</h3>
+                <p>B.Tech in Artificial Intelligence and Data Science</p>
+                <p class="story-result">8.45 / 10 CGPA</p>
+              </article>
+              <article class="story-panel" id="ambassador" tabindex="-1" hidden>
+                <p class="story-period">2026</p>
+                <h3>Google Gemini Student Ambassador</h3>
+                <p>I planned a hands-on Nano Banana session with live image generation and editing demos, activities, and surveys.</p>
+              </article>
+              <article class="story-panel" id="school" tabindex="-1" hidden>
+                <p class="story-period">2013–2025</p>
+                <h3>Don Bosco Matriculation Higher Secondary School</h3>
+                <p>Higher Secondary Certificate</p>
+                <p class="story-result">95% in HSC</p>
+              </article>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="contact" id="contact" aria-labelledby="contact-title">
+      <div class="frame">
+        <div class="contact-inner">
+          <h2 id="contact-title">Let’s talk<span>.</span></h2>
+          <div class="contact-links">
+            <a class="button button-primary" href="mailto:pranaav.ramakrishna@gmail.com">Email me</a>
+            <a href="https://github.com/pranaav122">GitHub</a>
+            <a href="https://linkedin.com/in/pranaav-ramakrishna-807b30221">LinkedIn</a>
+          </div>
+        </div>
+        <div class="contact-bottom">
+          <span>Pranaav Ramakrishna</span>
+          <a href="#home">Back to top</a>
+        </div>
+      </div>
+    </footer>
+
+    <dialog class="room" id="room" aria-labelledby="room-title">
+      <div class="room-inner">
+        <form method="dialog"><button class="button button-outline room-close" type="submit" autofocus>Back to the doors</button></form>
+        <div class="room-content" id="room-content"></div>
+        <div class="room-art" aria-hidden="true"><i></i><i></i><i></i></div>
+      </div>
+    </dialog>
+
+    <template id="room-ai">
+      <h2 id="room-title">AI systems<span>.</span></h2>
+      <p>I’m interested in how language models behave on their own and how their decisions change when they share an environment.</p>
+      <ul>
+        <li>Multi-agent simulations with shared resources and repeatable experiments</li>
+        <li>LLM evaluation with consistent prompts and transparent scoring</li>
+        <li>Machine learning and data science coursework</li>
+      </ul>
+    </template>
+
+    <template id="room-realtime">
+      <h2 id="room-title">Real-time systems<span>.</span></h2>
+      <p>I like building interfaces that change as new data arrives. A campus transit app got me working with simulated GPS positions, arrival estimates, and proximity alerts.</p>
+      <ul>
+        <li>Node.js, Socket.IO, REST APIs, and event-driven updates</li>
+        <li>MongoDB Atlas and Render</li>
+        <li>Java, Spring Boot, JDBC, MySQL, networking, and multithreading</li>
+      </ul>
+    </template>
+
+    <template id="room-web">
+      <h2 id="room-title">Interactive web<span>.</span></h2>
+      <p>I like building things people can play with in a browser. I also write browser regression tests and explore how to run them in CI.</p>
+      <ul>
+        <li>React, JavaScript, TypeScript, and Vite</li>
+        <li>Creative coding with GSAP and Canvas</li>
+        <li>Playwright tests and Python regression workflows for Azure DevOps</li>
+      </ul>
+    </template>
+  </body>
+</html>
