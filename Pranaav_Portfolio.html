@@ -1159,19 +1159,17 @@ function mountRope() {
   const paths = [...layer.querySelectorAll("path")];
   const hit = layer.querySelector(".rope-hit");
   const count = 18;
-  const points = Array.from({ length: count + 1 }, () => ({ x: 0, y: 0, vx: 0, vy: 0 }));
-  let rest, grip, lastPointer, frame = 0, previous = 0;
+  const points = Array.from({length: count + 1}, () => ({x: 0, y: 0, oldX: 0, oldY: 0}));
+  const tick = 1 / 120;
+  let rest, length, grip = null, lastPointer, frame = 0, previous = 0, elapsed = 0;
   let suppressClick = false;
   let tug = null;
 
   function clickCord() {
     if (grip || tug) return;
-    if (reducedMotion.matches) {
-      toggleTheme();
-      return;
-    }
+    if (reducedMotion.matches) { toggleTheme(); return; }
     const end = points[count];
-    tug = { start: performance.now(), x: end.x, y: end.y, switched: false };
+    tug = {index: count, x: end.x, y: end.y, startX: end.x, startY: end.y, age: 0, switched: false};
     wake();
   }
 
@@ -1192,61 +1190,85 @@ function mountRope() {
 
   function reset() {
     rest = innerWidth <= 700 ? 82 : Math.min(248, Math.max(170, innerHeight * .3));
-    points.forEach((p, i) => Object.assign(p, {x: 0, y: rest * i / count, vx: 0, vy: 0}));
+    length = rest;
+    points.forEach((p, i) => Object.assign(p, {x: 0, oldX: 0, y: rest * i / count, oldY: rest * i / count}));
     draw();
   }
 
-  function step(dt) {
-    // Neighbor springs carry sideways motion along the cord. Each node also
-    // returns toward its hanging position, with the grabbed node pinned.
-    let activity = 0;
-    for (let i = 1; i <= count; i++) {
-      const p = points[i], t = i / count;
-      const ratio = grip ? Math.min(i / grip.index, 1) : 0;
-      const targetX = grip ? grip.x * ratio : 0;
-      const targetY = rest * t + (grip ? (grip.y - rest * grip.index / count) * ratio : 0);
-      if (grip && i === grip.index) {
-        Object.assign(p, { x: grip.x, y: grip.y, vx: 0, vy: 0 });
-        continue;
-      }
-      const a = points[i - 1], b = points[i + 1];
-      const bendX = b ? a.x + b.x - 2 * p.x : a.x - p.x;
-      const bendY = b ? a.y + b.y - 2 * p.y : a.y + rest / count - p.y;
-      const stiffness = 47 + (1 - t) * 105;
-      p.vx += ((targetX - p.x) * stiffness + bendX * 160 - p.vx * 8) * dt;
-      p.vy += ((targetY - p.y) * stiffness + bendY * 160 - p.vy * 9) * dt;
-      activity = Math.max(activity, Math.abs(p.vx), Math.abs(p.vy), Math.abs(targetX - p.x), Math.abs(targetY - p.y));
+  function step() {
+    if (tug) {
+      tug.age += tick;
+      const phase = Math.min(1, tug.age / .19);
+      const eased = (1 - Math.cos(Math.PI * phase)) / 2;
+      tug.x = tug.startX - 6 * eased;
+      tug.y = tug.startY + (innerWidth <= 700 ? 54 : 74) * eased;
+      if (phase >= .8 && !tug.switched) { toggleTheme(); tug.switched = true; }
     }
-    for (const p of points) { p.x += p.vx * dt; p.y += p.vy * dt; }
-    return activity;
+    const pin = grip || tug;
+    const held = pin?.index;
+    // Only the cord above the grip pays out. The free tail keeps its own length.
+    const freeLength = rest / count;
+    const restingUpper = freeLength * (held ?? count);
+    const upper = pin ? Math.max(restingUpper, Math.hypot(pin.x, pin.y)) : rest;
+    const desired = upper + rest - restingUpper;
+    length = Math.max(desired, length + (desired - length) * .055);
+    const upperLink = (length - (rest - restingUpper)) / (held ?? count);
+
+    for (let i = 1; i <= count; i++) {
+      const p = points[i];
+      const dx = (p.x - p.oldX) * .986;
+      const dy = (p.y - p.oldY) * .986;
+      p.oldX = p.x;
+      p.oldY = p.y;
+      p.x += dx;
+      p.y += dy + 1900 * tick * tick;
+    }
+    if (pin) {
+      const p = points[held];
+      p.x = pin.x;
+      p.y = pin.y;
+      // A fully extended upper span is straight, including during a fast drag.
+      if (Math.hypot(pin.x, pin.y) >= upperLink * held - .01) {
+        for (let i = 1; i < held; i++) {
+          points[i].x = pin.x * i / held;
+          points[i].y = pin.y * i / held;
+        }
+      }
+    }
+    for (let pass = 0; pass < 14; pass++) {
+      for (let i = 1; i <= count; i++) {
+        const a = points[i - 1], b = points[i];
+        const dx = b.x - a.x, dy = b.y - a.y;
+        const distance = Math.hypot(dx, dy);
+        if (distance < .0001) continue;
+        const link = pin && i > held ? freeLength : upperLink;
+        const left = i > 1 && i - 1 !== held ? 1 : 0;
+        const right = i !== held ? 1 : 0;
+        if (!left && !right) continue;
+        const correction = (distance - link) / (distance * (left + right));
+        a.x += left * dx * correction;
+        a.y += left * dy * correction;
+        b.x -= right * dx * correction;
+        b.y -= right * dy * correction;
+      }
+    }
+    if (tug && tug.age >= .19) tug = null;
   }
 
   function animate(now) {
-    const dt = previous ? Math.min((now - previous) / 1000, .032) : .016;
-    previous = now;
-    step(dt / 2);
-    const activity = step(dt / 2);
-    if (tug) {
-      const phase = Math.min(1, Math.max(0, (now - tug.start) / 150));
-      const eased = Math.sin(phase * Math.PI / 2);
-      const end = points[count];
-      const travel = innerWidth <= 700 ? 54 : 74;
-      end.x = tug.x - 9 * eased;
-      end.y = tug.y + travel * eased;
-      if (eased >= .8 && !tug.switched) {
-        toggleTheme();
-        tug.switched = true;
-      }
-      if (phase === 1) {
-        end.vx = 135;
-        end.vy = -195;
-        tug = null;
-      }
-    }
-    draw();
     frame = 0;
-    if (tug || activity > .18) wake();
-    else if (!grip) reset();
+    elapsed += previous ? Math.min(.05, (now - previous) / 1000) : tick;
+    previous = now;
+    while (elapsed >= tick) { step(); elapsed -= tick; }
+    draw();
+    const settled = points.every((p, i) =>
+      Math.abs(p.x) < .5 && Math.abs(p.y - rest * i / count) < 2.5 &&
+      Math.hypot(p.x - p.oldX, p.y - p.oldY) < .08);
+    if (!settled || tug) wake();
+    else {
+      previous = elapsed = 0;
+      if (!grip) reset();
+    }
   }
 
   function wake() {
@@ -1268,7 +1290,8 @@ function mountRope() {
   }
 
   function grab(event) {
-    if (grip || tug || event.button !== 0) return;
+    if (grip || event.button !== 0) return;
+    tug = null;
     const cursor = local(event);
     const index = event.currentTarget === themeSwitch ? count : nearest(cursor).index;
     const p = points[index];
@@ -1297,10 +1320,18 @@ function mountRope() {
         draw();
       } else wake();
     } else if (lastPointer && event.pointerType === "mouse" && !reducedMotion.matches) {
-      const near = nearest(cursor);
-      if (near.distance < 30) {
-        points[near.index].vx += Math.max(-160, Math.min(160, (cursor.x - lastPointer.x) * 12));
-        wake();
+      const dx = cursor.x - lastPointer.x, dy = cursor.y - lastPointer.y;
+      const travel = dx * dx + dy * dy;
+      if (travel > 0 && travel < 320 * 320) {
+        for (const p of points.slice(1)) {
+          const along = Math.max(0, Math.min(1,
+            ((p.x - lastPointer.x) * dx + (p.y - lastPointer.y) * dy) / travel));
+          const distance = Math.hypot(p.x - lastPointer.x - along * dx, p.y - lastPointer.y - along * dy);
+          if (distance < 20) {
+            p.oldX -= Math.max(-4, Math.min(4, dx * .16)) * (1 - distance / 20);
+            wake();
+          }
+        }
       }
     }
     lastPointer = cursor;
@@ -1309,6 +1340,7 @@ function mountRope() {
   function release(event) {
     if (!grip || grip.id !== event.pointerId) return;
     suppressClick = grip.moved || grip.switched || event.type !== "pointerup";
+    if (grip.moved && !reducedMotion.matches) step();
     grip = null;
     themeSwitch.classList.remove("is-pulling");
     if (reducedMotion.matches) reset();
@@ -1326,7 +1358,7 @@ function mountRope() {
     });
   }
   window.addEventListener("pointermove", move, { passive: true });
-  window.addEventListener("resize", reset);
+  window.addEventListener("resize", () => { reset(); if (grip || tug) wake(); });
   reset();
 }
 
