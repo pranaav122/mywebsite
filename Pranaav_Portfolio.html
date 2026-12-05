@@ -1228,7 +1228,26 @@ function splashTheme(theme) {
   ink.setAttribute("fill", "currentColor");
   // A rounded pool with long fingers and detached drops ahead of its edge.
   ink.innerHTML = '<path d="M-42 -25 Q-54 -45 -35 -35 Q-15 -22 -21 -49 Q-24 -69 -13 -52 Q0 -28 13 -43 Q31 -67 23 -42 Q16 -25 40 -27 Q67 -31 46 -17 Q26 -5 55 4 Q77 15 50 12 Q26 10 35 34 Q43 57 25 41 Q8 23 3 51 Q-1 75 -8 49 Q-13 26 -31 43 Q-56 65 -43 39 Q-31 16 -56 22 Q-83 29 -61 14 Q-35 0 -56 -9 Q-83 -23 -59 -20 Q-35 -13 -42 -25Z"/><ellipse cx="-76" cy="29" rx="5" ry="3"/><circle cx="-52" cy="56" r="4"/><circle cx="9" cy="69" r="3"/><ellipse cx="-32" cy="-62" rx="3" ry="5"/><circle cx="-87" cy="4" r="2"/>';
-  paint.append(ink);
+  const projectile = document.createElementNS(ns, "g");
+  projectile.setAttribute("fill", "currentColor");
+  projectile.innerHTML = '<path d="M-23 0 Q-20 -12 -6 -10 Q4 -10 18 -4 Q28 1 16 7 Q-7 15 -18 9 Q-24 6 -23 0Z"/><ellipse cx="-32" cy="2" rx="4" ry="2.4"/><circle cx="-42" cy="4" r="1.8"/>';
+  ink.style.display = "none";
+  paint.append(ink, projectile);
+  const drops = Array.from({length: 22}, (_, i) => {
+    const dot = document.createElementNS(ns, "ellipse");
+    const size = 1.6 + Math.random() * 4;
+    dot.setAttribute("rx", size * 1.5);
+    dot.setAttribute("ry", size);
+    dot.setAttribute("fill", "currentColor");
+    dot.style.display = "none";
+    paint.append(dot);
+    const angle = (i + Math.random() * .65) * Math.PI * 2 / 22;
+    const speed = (.12 + Math.random() * .23) * Math.min(innerWidth, innerHeight);
+    return { dot, dx: Math.cos(angle) * speed, dy: Math.sin(angle) * speed, angle };
+  });
+  const impactX = innerWidth * (.43 + Math.random() * .09);
+  const impactY = innerHeight * (.44 + Math.random() * .08);
+  const lift = Math.min(innerHeight * .21, 145);
   document.body.append(paint);
   const start = performance.now();
   let frame, switched = false;
@@ -1241,16 +1260,34 @@ function splashTheme(theme) {
   cancelPaint = finish;
   function draw(now) {
     const age = now - start;
-    const progress = Math.min(1, age / 560);
-    const radius = Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y));
-    const scale = .05 + radius / 20 * Math.pow(progress, 1.65);
-    ink.setAttribute("transform", `translate(${x} ${y}) scale(${scale})`);
-    if (progress === 1 && !switched) {
+    if (age < 350) {
+      const t = age / 350;
+      const px = x + (impactX - x) * t;
+      const py = y + (impactY - y) * t - 4 * lift * t * (1 - t);
+      const angle = Math.atan2(impactY - y - 4 * lift * (1 - 2 * t), impactX - x);
+      projectile.setAttribute("transform", `translate(${px} ${py}) rotate(${angle * 180 / Math.PI}) scale(${.38 + t * 1.35} ${.42 + t * .75})`);
+    } else {
+      projectile.style.display = "none";
+      ink.style.display = "";
+      const burst = Math.min(1, (age - 350) / 250);
+      const spread = Math.min(1, Math.max(0, (age - 580) / 430));
+      const radius = Math.hypot(Math.max(impactX, innerWidth - impactX), Math.max(impactY, innerHeight - impactY));
+      const pool = .48 + Math.min(innerWidth, innerHeight) / 365 * (1 - (1 - burst) ** 3);
+      const scale = pool + radius / 20 * spread ** 2;
+      ink.setAttribute("transform", `translate(${impactX} ${impactY}) scale(${scale})`);
+      const t = Math.min(1, (age - 350) / 550);
+      const distance = 1 - (1 - t) ** 2;
+      for (const {dot, dx, dy, angle} of drops) {
+        dot.style.display = "";
+        dot.setAttribute("transform", `translate(${impactX + dx * distance} ${impactY + dy * distance + 57 * t * t}) rotate(${angle * 180 / Math.PI}) scale(${1.7 - t} 1)`);
+      }
+    }
+    if (age >= 1010 && !switched) {
       applyTheme(theme);
       switched = true;
     }
-    paint.style.opacity = String(1 - Math.min(1, Math.max(0, (age - 560) / 310)));
-    if (age >= 870 || reducedMotion.matches) finish();
+    paint.style.opacity = String(1 - Math.min(1, Math.max(0, (age - 1010) / 310)));
+    if (age >= 1320 || reducedMotion.matches) finish();
     else frame = requestAnimationFrame(draw);
   }
   draw(start);
