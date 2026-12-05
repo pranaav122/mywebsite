@@ -1216,9 +1216,8 @@ function splashTheme(theme) {
   cancelPaint();
   if (reducedMotion.matches) { applyTheme(theme); return; }
 
-  const handle = themeSwitch.querySelector(".pull-handle").getBoundingClientRect();
-  const x = handle.left + handle.width / 2;
-  const y = handle.top + handle.height / 2;
+  const launchX = innerWidth * .10;
+  const launchY = innerHeight + 80;
   const ns = "http://www.w3.org/2000/svg";
   const paint = document.createElementNS(ns, "svg");
   paint.setAttribute("aria-hidden", "true");
@@ -1262,10 +1261,13 @@ function splashTheme(theme) {
     const age = now - start;
     if (age < 350) {
       const t = age / 350;
-      const px = x + (impactX - x) * t;
-      const py = y + (impactY - y) * t - 4 * lift * t * (1 - t);
-      const angle = Math.atan2(impactY - y - 4 * lift * (1 - 2 * t), impactX - x);
-      projectile.setAttribute("transform", `translate(${px} ${py}) rotate(${angle * 180 / Math.PI}) scale(${.38 + t * 1.35} ${.42 + t * .75})`);
+      // Perspective projects the fast, close part of the throw across more of the screen.
+      const depth = 1 + 2.5 * t;
+      const travel = 3.5 * t / depth;
+      const px = launchX + (impactX - launchX) * travel;
+      const py = launchY + (impactY - launchY) * travel - 4 * lift * travel * (1 - travel);
+      const angle = Math.atan2(impactY - launchY - 4 * lift * (1 - 2 * travel), impactX - launchX);
+      projectile.setAttribute("transform", `translate(${px} ${py}) rotate(${angle * 180 / Math.PI}) scale(${3.4 / depth} ${2.9 / depth})`);
     } else {
       projectile.style.display = "none";
       ink.style.display = "";
