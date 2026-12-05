@@ -56,6 +56,14 @@
 *, *::before, *::after { box-sizing: border-box; }
 html { scroll-behavior: smooth; }
 body { margin: 0; }
+.theme-paint {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 2147483647;
+  pointer-events: none;
+}
 h1, h2, h3, p, figure, ul { margin: 0; }
 a { color: inherit; }
 button { color: inherit; font: inherit; }
@@ -895,6 +903,7 @@ main { overflow: clip; }
   .site-nav { padding-right: 34px; }
 }
     </style>
+
   </head>
   <body>
     <a class="skip-link" href="#main">Skip to content</a>
@@ -1170,7 +1179,7 @@ main { overflow: clip; }
         <li>Playwright tests and Python regression workflows for Azure DevOps</li>
       </ul>
     </template>
-    <script>
+  <script>
 "use strict";
 
 const themeSwitch = document.querySelector("#theme-switch");
@@ -1201,9 +1210,55 @@ function followSystemTheme() {
   applyTheme(chosenTheme ?? (systemTheme.matches ? "dark" : "light"));
 }
 
+let cancelPaint = () => {};
+
+function splashTheme(theme) {
+  cancelPaint();
+  if (reducedMotion.matches) { applyTheme(theme); return; }
+
+  const handle = themeSwitch.querySelector(".pull-handle").getBoundingClientRect();
+  const x = handle.left + handle.width / 2;
+  const y = handle.top + handle.height / 2;
+  const ns = "http://www.w3.org/2000/svg";
+  const paint = document.createElementNS(ns, "svg");
+  paint.setAttribute("aria-hidden", "true");
+  paint.classList.add("theme-paint");
+  paint.style.color = theme === "dark" ? "#375945" : "#efeee6";
+  const ink = document.createElementNS(ns, "g");
+  ink.setAttribute("fill", "currentColor");
+  // A rounded pool with long fingers and detached drops ahead of its edge.
+  ink.innerHTML = '<path d="M-42 -25 Q-54 -45 -35 -35 Q-15 -22 -21 -49 Q-24 -69 -13 -52 Q0 -28 13 -43 Q31 -67 23 -42 Q16 -25 40 -27 Q67 -31 46 -17 Q26 -5 55 4 Q77 15 50 12 Q26 10 35 34 Q43 57 25 41 Q8 23 3 51 Q-1 75 -8 49 Q-13 26 -31 43 Q-56 65 -43 39 Q-31 16 -56 22 Q-83 29 -61 14 Q-35 0 -56 -9 Q-83 -23 -59 -20 Q-35 -13 -42 -25Z"/><ellipse cx="-76" cy="29" rx="5" ry="3"/><circle cx="-52" cy="56" r="4"/><circle cx="9" cy="69" r="3"/><ellipse cx="-32" cy="-62" rx="3" ry="5"/><circle cx="-87" cy="4" r="2"/>';
+  paint.append(ink);
+  document.body.append(paint);
+  const start = performance.now();
+  let frame, switched = false;
+  function finish() {
+    cancelAnimationFrame(frame);
+    applyTheme(theme);
+    paint.remove();
+    cancelPaint = () => {};
+  }
+  cancelPaint = finish;
+  function draw(now) {
+    const age = now - start;
+    const progress = Math.min(1, age / 560);
+    const radius = Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y));
+    const scale = .05 + radius / 20 * Math.pow(progress, 1.65);
+    ink.setAttribute("transform", `translate(${x} ${y}) scale(${scale})`);
+    if (progress === 1 && !switched) {
+      applyTheme(theme);
+      switched = true;
+    }
+    paint.style.opacity = String(1 - Math.min(1, Math.max(0, (age - 560) / 310)));
+    if (age >= 870 || reducedMotion.matches) finish();
+    else frame = requestAnimationFrame(draw);
+  }
+  draw(start);
+}
+
 function toggleTheme() {
-  chosenTheme = root.dataset.theme === "dark" ? "light" : "dark";
-  applyTheme(chosenTheme);
+  chosenTheme = (chosenTheme ?? root.dataset.theme) === "dark" ? "light" : "dark";
+  splashTheme(chosenTheme);
   try {
     localStorage.setItem(themeSetting, chosenTheme);
   } catch {
